@@ -1,0 +1,8 @@
+[project]
+name = "selenium-locators"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "faker>=37.0.0",
+    "selenium>=4.54.0",
+]

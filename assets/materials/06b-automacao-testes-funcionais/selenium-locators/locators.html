@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prática Selenium: localizadores</title>
+  <style>
+    body { max-width: 48rem; margin: 2rem auto; padding: 0 1rem; font: 1rem/1.5 system-ui, sans-serif; }
+    .information { background: #fff; color: #111; padding: 10px; border: 1px solid #777; }
+    fieldset { margin: 1rem 0; }
+    input, button { margin: .25rem; }
+    #resultado { padding: .75rem; background: #eef6ff; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Contact Selenium</h1>
+    <form id="contact-form" action="#resultado" method="get">
+      <fieldset>
+        <legend>Gender</legend>
+        <label><input type="radio" name="gender" value="m"> Male</label>
+        <label><input type="radio" name="gender" value="f"> Female</label>
+      </fieldset>
+      <label for="fname">First name:</label><br>
+      <input class="information" type="text" id="fname" name="fname" value="Jane"><br>
+      <label for="lname">Last name:</label><br>
+      <input class="information" type="text" id="lname" name="lname" value="Doe"><br>
+      <label for="newsletter">Newsletter:</label>
+      <input type="checkbox" id="newsletter" name="newsletter" value="1"><br>
+      <button type="submit">Submit</button>
+    </form>
+    <p>To know more about Selenium, visit the official page<br>
+      <a href="https://www.selenium.dev/">Selenium Official Page</a>
+    </p>
+    <p id="resultado" aria-live="polite">Resultado e interações aparecerão aqui.</p>
+  </main>
+  <script>
+    document.querySelector("#contact-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const data = new FormData(event.currentTarget);
+      document.querySelector("#resultado").textContent =
+        `Enviado: ${data.get("fname")} ${data.get("lname")}; gênero: ${data.get("gender") || "não selecionado"}; newsletter: ${data.has("newsletter") ? "sim" : "não"}.`;
+    });
+  </script>
+</body>
+</html>
