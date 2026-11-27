@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 440" width="1120" height="440" role="img" aria-labelledby="title desc">
+  <title id="title">Uso de Faker com semente controlada em testes funcionais com Selenium</title>
+  <desc id="desc">Fluxo mostrando como fake.seed_instance e Faker("pt_BR") geram nome e sobrenome reproduzíveis que alimentam simultaneamente o envio no Selenium e a expectativa do oráculo no assertEqual.</desc>
+  <defs>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1,1 L9,5 L1,9 Z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1,1 L9,5 L1,9 Z" fill="#0369a1"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1,1 L9,5 L1,9 Z" fill="#15803d"/>
+    </marker>
+    <style>
+      .bg { fill: #ffffff; }
+      .frame { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 2; }
+      .title { font: 700 23px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 14.5px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #475569; }
+      .tag { font: 700 11.5px system-ui, -apple-system, 'Segoe UI', sans-serif; letter-spacing: 0.04em; }
+      .box-title { font: 700 15.5px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #0f172a; }
+      .code { font: 600 12px 'Fira Code', Consolas, monospace; fill: #0f172a; }
+      .text { font: 400 12.8px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #334155; }
+      .pill-title { font: 700 12.5px system-ui, -apple-system, 'Segoe UI', sans-serif; }
+      .footer { font: 400 12px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #64748b; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="1120" height="440"/>
+  <rect class="frame" x="14" y="14" width="1092" height="412" rx="16"/>
+
+  <text class="title" x="38" y="52">Dados Sintéticos com Faker: Repetibilidade e Sincronia com o Oráculo</text>
+  <text class="subtitle" x="38" y="76">As mesmas variáveis geradas com seed_instance alimentam o formulário no navegador e a expectativa da asserção</text>
+
+  <!-- Bloco 1: Semente + Faker -->
+  <g transform="translate(36, 124)">
+    <rect x="0" y="0" width="276" height="176" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+    <text class="tag" x="16" y="24" fill="#1d4ed8">1. PREPARAÇÃO DETERMINÍSTICA</text>
+    <text class="box-title" x="16" y="48">Faker("pt_BR") + Semente</text>
+    <line x1="16" y1="60" x2="260" y2="60" stroke="#bfdbfe" stroke-width="1.5"/>
+    <text class="code" x="16" y="84">fake = Faker("pt_BR")</text>
+    <text class="code" x="16" y="104">fake.seed_instance(2026)</text>
+    <text class="code" x="16" y="130">nome = fake.first_name()</text>
+    <text class="code" x="16" y="150">sobrenome = fake.last_name()</text>
+  </g>
+
+  <!-- Bifurcação -->
+  <path d="M312,174 L368,144" fill="none" stroke="#0369a1" stroke-width="2.4" marker-end="url(#arrow-blue)"/>
+  <path d="M312,248 L368,274" fill="none" stroke="#15803d" stroke-width="2.4" marker-end="url(#arrow-green)"/>
+
+  <!-- Ramo superior: Selenium WebDriver -->
+  <g transform="translate(376, 102)">
+    <rect x="0" y="0" width="388" height="96" rx="12" fill="#ecfeff" stroke="#0891b2" stroke-width="2"/>
+    <text class="tag" x="16" y="23" fill="#0e7490">2A. ESTÍMULO NA INTERFACE (SELENIUM)</text>
+    <text class="code" x="16" y="46">send_keys(nome) / send_keys(sobrenome)</text>
+    <text class="text" x="16" y="69">Preenche #fname e #lname, clica em Submit e lê</text>
+    <text class="text" x="16" y="86">o texto observado em #resultado via WebDriverWait</text>
+  </g>
+
+  <!-- Ramo inferior: Oráculo -->
+  <g transform="translate(376, 224)">
+    <rect x="0" y="0" width="388" height="96" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+    <text class="tag" x="16" y="23" fill="#92400e">2B. EXPECTATIVA DO CASO (ORÁCULO)</text>
+    <text class="code" x="16" y="46">esperado = f"Enviado: {nome} {sobrenome}; ..."</text>
+    <text class="text" x="16" y="69">Constrói o resultado esperado usando exatamente</text>
+    <text class="text" x="16" y="86">os valores gerados na preparação do caso</text>
+  </g>
+
+  <!-- Convergência -->
+  <path d="M764,150 L822,188" fill="none" stroke="#334155" stroke-width="2.4" marker-end="url(#arrow-slate)"/>
+  <path d="M764,272 L822,234" fill="none" stroke="#334155" stroke-width="2.4" marker-end="url(#arrow-slate)"/>
+
+  <!-- Bloco 3: Asserção -->
+  <g transform="translate(830, 124)">
+    <rect x="0" y="0" width="254" height="176" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+    <text class="tag" x="16" y="24" fill="#15803d">3. VERIFICAÇÃO (UNITTEST)</text>
+    <text class="box-title" x="16" y="48">Veredito Automático</text>
+    <line x1="16" y1="60" x2="238" y2="60" stroke="#bbf7d0" stroke-width="1.5"/>
+    <text class="code" x="16" y="86">self.assertEqual(</text>
+    <text class="code" x="28" y="106">resultado, esperado</text>
+    <text class="code" x="16" y="126">)</text>
+    <text class="text" x="16" y="156">Falha reproduzível se</text>
+    <text class="text" x="16" y="171">a semente for preservada</text>
+  </g>
+
+  <!-- Faixa inferior: Princípios FIRST e limite metodológico -->
+  <g transform="translate(36, 336)">
+    <rect x="0" y="0" width="340" height="52" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <text class="pill-title" x="14" y="21" fill="#1d4ed8">Independente (FIRST)</text>
+    <text class="text" x="14" y="40">seed_instance() evita estado global entre testes.</text>
+
+    <rect x="354" y="0" width="340" height="52" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <text class="pill-title" x="368" y="21" fill="#15803d">Determinístico / Repetível (FIRST)</text>
+    <text class="text" x="368" y="40">Mesma semente → mesma sequência em todo run.</text>
+
+    <rect x="708" y="0" width="340" height="52" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <text class="pill-title" x="722" y="21" fill="#92400e">Limite (Caixa-Preta)</text>
+    <text class="text" x="722" y="40">Não substitui classes de equivalência nem limites.</text>
+  </g>
+
+  <text class="footer" x="38" y="410">Síntese didática baseada em Valente (cap. 8, seções 8.3 e 8.10) e documentação do Faker. · Aula 06B — VVTS</text>
+</svg>

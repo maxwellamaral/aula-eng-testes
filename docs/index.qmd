@@ -99,6 +99,19 @@ page-layout: article
 :::
 :::
 
+::: {.lesson-group}
+#### Aula 06B: Automação de Testes Funcionais {.lesson-group-title .unlisted}
+
+::: {.lesson-links}
+- [📄 Conteúdo da Aula e Prática Interativa](06b-automacao-testes-funcionais/index.qmd){.lesson-link}
+- [🖥️ Visualizar Apresentação de Slides](06b-automacao-testes-funcionais/slides.qmd){.lesson-link}
+- [🧪 Laboratório 06B: Automação de Testes Funcionais](06b-automacao-testes-funcionais/laboratorio.qmd){.lesson-link}
+- [🌐 Fixture HTML (`locators.html`)](../assets/materials/06b-automacao-testes-funcionais/selenium-locators/locators.html){.lesson-link}
+- [🐍 Script completo (`exemplo_locators.py`)](../assets/materials/06b-automacao-testes-funcionais/selenium-locators/exemplo_locators.py){.lesson-link}
+- [🧪 Script com `Faker` (`exemplo_faker.py`)](../assets/materials/06b-automacao-testes-funcionais/selenium-locators/exemplo_faker.py){.lesson-link}
+:::
+:::
+
 :::
 
 :::

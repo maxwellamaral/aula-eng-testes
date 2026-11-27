@@ -1,0 +1,770 @@
+## Introdução: o papel do Selenium na Engenharia de Testes
+
+Em Engenharia de Testes, o Selenium pode ser categorizado como uma ferramenta de automação de testes funcionais de interface web — também chamados de testes de UI ou de ponta a ponta (E2E), quando verificam um fluxo completo pela interface.
+
+Ele é uma ferramenta de apoio à execução dos testes; não é, por si só, uma metodologia nem um framework completo de testes. Em Python, costuma ser combinado com `pytest` ou `unittest` para estruturar os casos, preparar o ambiente e verificar resultados.
+
+Na pirâmide de testes apresentada por Valente a partir da proposta de Mike Cohn, os testes automatizados se distribuem segundo sua granularidade e frequência de execução:
+
+1. Na base ficam os testes de unidade, numerosos e rápidos; na faixa intermediária, os testes de integração ou de serviços; e,
+2. No topo, os **testes de sistema**, também denominados testes de interface com o usuário ou testes de ponta a ponta (*end-to-end*) [@engsoftmoderna, cap. 8, introdução e seção 8.9].
+
+Por simularem uma sessão real de uso no navegador, esses testes exercitam a aplicação de ponta a ponta, mas exigem maior esforço de escrita, executam mais lentamente e tendem a ser menos numerosos que os testes de unidade.
+
+![Pirâmide de testes automatizados e atuação do Selenium WebDriver no topo da pirâmide.](/assets/images/06b-automacao-testes-funcionais/piramide-testes-selenium.png){#fig-piramide-testes-selenium fig-alt="Pirâmide de testes em três níveis: unidade na base (aproximadamente 70%), integração na faixa intermediária (aproximadamente 20%) e sistema/UI/E2E no topo (aproximadamente 10%), com destaque lateral para a atuação do Selenium WebDriver no topo." width="100%"}
+
+Como ilustra a @fig-piramide-testes-selenium, automatizar testes pela interface web não substitui testes de unidade ou de integração: o Selenium atua na camada mais alta e mais cara da pirâmide, reservada aos fluxos principais observados pelo usuário. Em comparação com testes manuais — nos quais uma pessoa precisa repetir cliques e digitações a cada modificação do sistema —, o Selenium permite criar programas que atuam sobre o navegador abrindo páginas, preenchendo formulários, acionando botões e inspecionando respostas [@engsoftmoderna, cap. 8, introdução e seção 8.9].
+
+Ao mesmo tempo, o autor destaca duas limitações práticas importantes: a API de automação do navegador precisa lidar com eventos assíncronos e tempos de espera (*timeouts*), e testes de interface são **frágeis**, pois pequenas alterações na estrutura HTML podem exigir manutenção nos seletores utilizados pelo teste [@engsoftmoderna, seção 8.9].
+
+Sob a perspectiva do desenvolvimento orientado por testes adotada por Percival, testes escritos com Selenium são chamados de *functional tests* (testes funcionais), expressão frequentemente usada como sinônimo de *acceptance tests*, *end-to-end tests* ou *black-box tests* [@percival2024early, cap. 2, seção "Using a Functional Test to Scope Out a Minimum Viable App"]. Eles observam o sistema "de fora", sem conhecer seus detalhes internos, reproduzindo o percurso de uma pessoa usuária sobre uma interface real. No próprio livro, Percival parte de um script simples que apenas abre o navegador e verifica o título da página, mas logo mostra por que esse script precisa do módulo `unittest` da biblioteca padrão do Python: sem um framework de testes, mensagens de falha como `AssertionError` são pouco informativas e o navegador permanece aberto quando uma verificação falha [@percival2024early, caps. 1–2].
+
+Na classificação de Pressman e Maxim, a validação de software e os testes de sistema concentram-se em ações visíveis e saídas reconhecíveis pelo usuário, apoiando-se em técnicas de caixa-preta e nos casos de uso [@pressman2016, cap. 22, seções 22.7 e 22.8]. Quando aplicados especificamente a aplicações web, esses testes verificam mecanismos concretos da interface — como links de navegação, associação entre rótulos e campos de formulário, indicação visual de obrigatoriedade, valores padrão (*defaults*), seletores e execução de scripts no lado do cliente — além de exigirem atenção ao ambiente de execução, pois muitos sintomas observados no navegador podem ter origem no cliente, no servidor ou na rede [@pressman2016, cap. 25, seções 25.1.2 e 25.4.2].
+
+![Divisão de responsabilidades entre framework de testes, Selenium em Python, driver do navegador e página web no DOM.](/assets/images/06b-automacao-testes-funcionais/arquitetura-papel-selenium.png){#fig-arquitetura-papel-selenium fig-alt="Fluxo em quatro blocos: framework de testes (unittest ou pytest) comanda a biblioteca Selenium em Python, que envia instruções ao driver do navegador para operar o navegador real e ler de volta o estado do DOM para as asserções." width="100%"}
+
+A @fig-arquitetura-papel-selenium resume essa divisão de trabalho: o Selenium funciona como ponte até o navegador, enquanto o framework de testes organiza a suíte e julga os resultados com base no oráculo. O quadro a seguir consolida essas dimensões sem misturá-las:
+
+| Dimensão | Papel na automação com Selenium | Exemplo concreto |
+|---|---|---|
+| Ferramenta de automação de navegador | Localiza elementos no DOM, simula ações da pessoa usuária e lê propriedades da página | `Selenium WebDriver` (`webdriver.Chrome`, `By`, `WebDriverWait`) |
+| Framework de testes | Organiza preparação e limpeza (`setUp`/`tearDown` ou *fixtures*), executa a suíte e oferece asserções | `unittest` ou `pytest` |
+| Alcance | Sistema, interface de usuário (UI) ou ponta a ponta (E2E), conforme o fluxo exercitado | Navegação e envio de formulário no navegador |
+| Base de elaboração | Caixa-preta (funcional): expectativas derivadas dos requisitos e do comportamento visível | Verificar rótulos, controles, envio e mensagem exibida |
+| Prática de desenvolvimento | Opcionalmente integrado ao ciclo de TDD como teste funcional externo | Escrever o teste de navegador antes de implementar a página |
+
+## Conexão com a Aula 06 e objetivos de aprendizagem
+
+Na [Aula 06](../06-introducao-tdd/index.qmd), utilizamos o Selenium no **ciclo externo** do TDD (`PaginaInclusaoPainelTest` e `CenariosRF001Test`) para verificar, pelo navegador, se a página inicial de inclusão de painel solar apresentava o título, os dez campos previstos em RF001, seus rótulos associados e as indicações de obrigatoriedade. Naquele momento, empregamos estratégias como `By.TAG_NAME`, `By.NAME` e `By.CSS_SELECTOR`, diferenciamos `find_elements` de buscas que falham de imediato e consultamos atributos e propriedades como `is_displayed()`, `get_dom_attribute("id")` e `get_property("type")`.
+
+Esta aula aprofunda exatamente esses fundamentos do Selenium WebDriver em um ambiente enxuto e controlado — formado pelos arquivos `locators.html` e `exemplo_locators.py` — antes de avançarmos para submissão, validação e persistência na aplicação Django.
+
+Ao final desta aula, você deverá ser capaz de:
+
+- **explicar** o papel do Selenium como ferramenta de automação de navegador e distingui-lo de frameworks de teste (`unittest` e `pytest`) e de metodologias como o TDD;
+- **inspecionar** um documento HTML e escolher a estratégia de localização (`By`) mais adequada para cada controle de interface;
+- **diferenciar** `find_element` de `find_elements` quanto ao retorno e ao tratamento de elementos ausentes (`NoSuchElementException` versus lista vazia);
+- **interpretar** e modificar interações básicas (`clear`, `send_keys`, `click`, `get_attribute`) e esperas explícitas (`WebDriverWait`);
+- **executar** e adaptar o exemplo tanto diretamente na página da aula quanto localmente no terminal com `uv`.
+
+---
+
+## O *fixture* HTML de prática: `locators.html`
+
+Para estudar localizadores sem depender de um servidor externo ou de regras de negócio complexas, utilizamos um *fixture* HTML autocontido chamado `locators.html`. O código integral do arquivo está reproduzido abaixo:
+
+```html
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prática Selenium: localizadores</title>
+  <style>
+    body {
+      max-width: 48rem;
+      margin: 2rem auto;
+      padding: 0 1rem; font: 1rem/1.5 system-ui, sans-serif;
+    }
+    .information { background: #fff; color: #111; padding: 10px; border: 1px solid #777; }
+    fieldset { margin: 1rem 0; }
+    input, button { margin: .25rem; }
+    #resultado { padding: .75rem; background: #eef6ff; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Contact Selenium</h1>
+    <form id="contact-form" action="#resultado" method="get">
+      <fieldset>
+        <legend>Gender</legend>
+        <label><input type="radio" name="gender" value="m"> Male</label>
+        <label><input type="radio" name="gender" value="f"> Female</label>
+      </fieldset>
+      <label for="fname">First name:</label><br>
+      <input class="information" type="text" id="fname" name="fname" value="Jane"><br>
+      <label for="lname">Last name:</label><br>
+      <input class="information" type="text" id="lname" name="lname" value="Doe"><br>
+      <label for="newsletter">Newsletter:</label>
+      <input type="checkbox" id="newsletter" name="newsletter" value="1"><br>
+      <button type="submit">Submit</button>
+    </form>
+    <p>To know more about Selenium, visit the official page<br>
+      <a href="https://www.selenium.dev/">Selenium Official Page</a>
+    </p>
+    <p id="resultado" aria-live="polite">Resultado e interações aparecerão aqui.</p>
+  </main>
+  <script>
+    document.querySelector("#contact-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const data = new FormData(event.currentTarget);
+      document.querySelector("#resultado").textContent =
+        `Enviado: ${data.get("fname")} ${data.get("lname")}; gênero: ${data.get("gender") || "não selecionado"}; newsletter: ${data.has("newsletter") ? "sim" : "não"}.`;
+    });
+  </script>
+</body>
+</html>
+```
+
+*Legenda: código integral do fixture `locators.html`. Fonte: adaptado da documentação oficial do Selenium (<https://www.selenium.dev/pt-br/documentation/webdriver/elements/finders/>) [@seleniumFinders].*
+
+Cada detalhe desse HTML foi desenhado para exercitar uma decisão real de teste de interface, alinhada aos mecanismos apontados por Pressman e Maxim [@pressman2016, seção 25.4.2]:
+
+1. **Valores iniciais em campos de texto:** `fname` já inicia preenchido com `value="Jane"` e `lname` com `value="Doe"`. Se o script enviar texto sem chamar `.clear()` antes, o navegador concatenará os caracteres ao valor existente (`"JaneAda"`).
+2. **Controles agrupados pelo mesmo atributo:** os dois botões de rádio compartilham `name="gender"`, mas distinguem-se por `value="m"` e `value="f"`. Da mesma forma, os dois campos de texto compartilham `class="information"`.
+3. **Parentesco no DOM para navegação estrutural:** `<label for="newsletter">Newsletter:</label>` e `<input type="checkbox" id="newsletter" name="newsletter" value="1">` são elementos irmãos consecutivos dentro de `<form>`, permitindo testar uma consulta XPath baseada no rótulo visível.
+4. **Link externo e região de resposta dinâmica:** o elemento `<a href="https://www.selenium.dev/">Selenium Official Page</a>` permite inspecionar o destino sem sair da página; já o script JavaScript intercepta o evento `submit` com `event.preventDefault()`, lê os dados via `FormData` e atualiza o texto de `#resultado` (`aria-live="polite"`) sem recarregar nem depender de um servidor backend.
+
+![Correspondência visual entre os elementos de `locators.html` e as estratégias de localização usadas em `exemplo_locators.py`.](/assets/images/06b-automacao-testes-funcionais/mapa-localizadores-dom.png){#fig-mapa-localizadores-dom fig-alt="Diagrama com a página locators.html ao centro e anotações laterais ligando cada controle do formulário às estratégias By.CSS_SELECTOR, By.ID, By.NAME, By.CLASS_NAME, By.XPATH, By.TAG_NAME, By.LINK_TEXT, By.PARTIAL_LINK_TEXT e WebDriverWait." width="100%"}
+
+A @fig-mapa-localizadores-dom mostra como cada trecho do formulário e da página é endereçado pelas estratégias `By` no script de demonstração.
+
+---
+
+## Anatomia do script `exemplo_locators.py`
+
+O script `exemplo_locators.py` demonstra as oito estratégias tradicionais de localização da API do Selenium (`By`), a manipulação básica de elementos e a sincronização explícita após o envio do formulário [@seleniumLocators; @seleniumInteractions; @seleniumWaits]. A seguir, examinamos o código por blocos funcionais.
+
+### 1. Resolução de caminho, opções de linha de comando e ciclo de vida do driver
+
+```python
+import argparse
+from pathlib import Path
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+
+HTML = Path(__file__).with_name("locators.html").resolve()
+```
+
+- `Path(__file__).with_name("locators.html").resolve()` localiza `locators.html` na mesma pasta do script e resolve o caminho absoluto de forma independente do sistema operacional. Ao chamar `driver.get(HTML.as_uri())`, o arquivo é aberto via protocolo `file://`; em uma aplicação web como o BVapp didático, esse argumento é substituído por `http://localhost:porta` ou `self.live_server_url`.
+- `argparse` disponibiliza a opção `--headless`: quando informada, `options.add_argument("--headless=new")` instrui o Chrome a executar sem janela gráfica visível (modo útil em terminais sem interface gráfica e em pipelines de integração contínua).
+- `driver = webdriver.Chrome(options=options)` inicia a sessão WebDriver, apoiando-se no *Selenium Manager* para resolver o driver compatível com o navegador instalado.
+- O bloco `try ... finally: driver.quit()` garante que o processo do navegador seja encerrado mesmo que uma busca ou asserção dispare uma exceção. Em testes estruturados com `unittest`, esse papel é assumido por `tearDown()` ou `self.addCleanup(self.browser.quit)`, como vimos na Aula 06 [@percival2024early, cap. 2].
+
+### 2. Localizando por `By.ID` e `By.NAME` e digitando em campos de texto
+
+```python
+first_name = driver.find_element(By.ID, "fname")
+first_name.clear()
+first_name.send_keys("Ada")
+
+driver.find_element(By.NAME, "lname").clear()
+driver.find_element(By.NAME, "lname").send_keys("Lovelace")
+```
+
+- **`By.ID`** costuma ser a estratégia preferencial quando o HTML define identificadores únicos e estáveis, pois cada `id` deve identificar um único elemento no documento [@seleniumLocators].
+- **`By.NAME`** busca pelo atributo `name` usado na submissão do formulário (`FormData` no HTML e `request.POST`/`GET` no Django). Quando há apenas um campo com aquele nome, é uma escolha legível e alinhada ao contrato do formulário.
+- **`.clear()` antes de `.send_keys(...)`** remove `"Jane"` e `"Doe"` antes de inserir `"Ada"` e `"Lovelace"` [@seleniumInteractions]. Observe também uma diferença de estilo didático proposital entre os dois trechos: no primeiro, guardamos o `WebElement` na variável `first_name`; no segundo, realizamos duas buscas seguidas (`driver.find_element(By.NAME, "lname")`), o que funciona porque a página não recarregou entre as duas linhas.
+
+### 3. Seletores compostos (`By.CSS_SELECTOR`) e navegação estrutural (`By.XPATH`)
+
+```python
+driver.find_element(By.CSS_SELECTOR, "input[name='gender'][value='f']").click()
+
+driver.find_element(
+    By.XPATH,
+    "//label[normalize-space()='Newsletter:']/following-sibling::input",
+).click()
+```
+
+- **`By.CSS_SELECTOR`** reaproveita a mesma linguagem de seletores das folhas de estilo CSS, mas sem alterar qualquer aparência: aqui, `input[name='gender'][value='f']` seleciona o `<input>` que possui simultaneamente `name="gender"` e `value="f"`, distinguindo a opção *Female* de *Male* (`value="m"`).
+- **`By.XPATH`** permite navegar livremente pela árvore do DOM, inclusive a partir do texto visível de um rótulo vizinho. No seletor acima:
+  - `//` procura em qualquer ponto da página;
+  - `label[normalize-space()='Newsletter:']` localiza o `<label>` cujo texto, após remover espaços extras nas pontas e sequências internas, é exatamente `"Newsletter:"`;
+  - `/following-sibling::input` avança para os elementos `<input>` irmãos que vêm depois desse `<label>` no HTML, alcançando o checkbox `#newsletter`.
+- **Cuidado com fragilidade:** expressões XPath muito presas à hierarquia exata do HTML quebram facilmente se alguém envolver o checkbox em uma `<div>` adicional. Sempre que houver `id`, `name` ou `label[for]` estável, prefira seletores curtos e menos acoplados ao layout [@engsoftmoderna, seção 8.9].
+
+### 4. Buscas múltiplas (`find_elements`) e localização de links
+
+```python
+information_fields = driver.find_elements(By.CLASS_NAME, "information")
+print(f"Campos com classe 'information': {len(information_fields)}")
+
+links = driver.find_elements(By.TAG_NAME, "a")
+print("Links encontrados:", [link.text for link in links])
+
+selenium_link = driver.find_element(By.LINK_TEXT, "Selenium Official Page")
+print("URL do link:", selenium_link.get_attribute("href"))
+
+partial_link = driver.find_element(By.PARTIAL_LINK_TEXT, "Official")
+print("Texto via busca parcial:", partial_link.text)
+```
+
+- **`find_element` versus `find_elements`:** o singular `find_element` devolve o primeiro `WebElement` correspondente ou lança `NoSuchElementException` se não encontrar nenhum. Já o plural `find_elements` sempre devolve uma lista Python — possivelmente vazia `[]`, sem lançar exceção [@percival2024early, cap. 4]. Na Aula 06, combinamos `find_elements` com `assertEqual(len(controles), 1, ...)` justamente para produzir falhas de asserção claras ligadas ao requisito.
+- **`By.CLASS_NAME`** localiza elementos por uma de suas classes CSS (`"information"` retorna os dois campos `fname` e `lname`).
+- **`By.TAG_NAME`** busca pelo nome da etiqueta HTML (`"a"`, `"h1"`, `"tr"`).
+- **`By.LINK_TEXT` e `By.PARTIAL_LINK_TEXT`** atuam especificamente sobre elementos `<a>` pelo texto visível exato ou parcial. Repare que `selenium_link.get_attribute("href")` lê o destino do link sem clicar nele nem abandonar a página em teste.
+
+### 5. Submissão e espera explícita (`WebDriverWait`)
+
+```python
+driver.find_element(By.CSS_SELECTOR, "button[type='submit']").click()
+
+result = wait.until(
+    lambda d: (
+        d.find_element(By.ID, "resultado").text
+        if d.find_element(By.ID, "resultado").text.startswith("Enviado:")
+        else False
+    )
+)
+print("Resultado do formulário:", result)
+```
+
+Ao clicar no botão `Submit`, o navegador dispara o evento de formulário que atualiza `#resultado`. Em aplicações reais, atualizações de página ou requisições assíncronas não são instantâneas. Em vez de inserir pausas fixas arbitrárias (`time.sleep`), que podem causar falhas intermitentes (*flaky*) se o carregamento demorar além da pausa ou tornar a suíte desnecessariamente lenta se a pausa for longa, utiliza-se uma **espera explícita** com `WebDriverWait(driver, 5)`: o Selenium reavalia a função passada a `until(...)` repetidamente até que ela retorne um valor verdadeiro (aqui, o próprio texto quando começa com `"Enviado:"`) ou até esgotar o limite de 5 segundos, lançando `TimeoutException` [@seleniumWaits; @percival2024early, cap. 6].
+
+![Comparação entre pausa fixa (`time.sleep`) e espera explícita (`WebDriverWait`) após o clique de envio.](/assets/images/06b-automacao-testes-funcionais/sincronizacao-webdriverwait.png){#fig-sincronizacao-webdriverwait fig-alt="Linha do tempo comparando time.sleep — que pode falhar se for curto demais ou desperdiçar tempo se for longo demais — com WebDriverWait, que sonda a condição até que #resultado comece com Enviado e só lança TimeoutException se exceder 5 segundos." width="100%"}
+
+### Síntese das estratégias de localização (`By`)
+
+| Estratégia | Critério de busca | Quando funciona bem | Risco de fragilidade |
+|---|---|---|---|
+| `By.ID` | Atributo `id` | Identificador único e estável no HTML | Baixo, desde que o `id` não seja gerado dinamicamente |
+| `By.NAME` | Atributo `name` | Campos e controles de formulário | Baixo/médio quando há nomes únicos por campo |
+| `By.CSS_SELECTOR` | Sintaxe de seletores CSS | Combinações de tag, atributos e estados (`input[name='gender'][value='f']`) | Baixo/médio; evita acoplar ao texto visível |
+| `By.XPATH` | Caminho e predicados no DOM | Navegação relativa a rótulos ou ancestrais quando não há atributo direto | Alto se depender de posições fixas na árvore HTML |
+| `By.CLASS_NAME` | Nome de classe CSS | Agrupamentos semânticos compartilhados | Médio; classes visuais mudam com ajustes de estilo |
+| `By.TAG_NAME` | Nome da tag HTML | Verificações estruturais gerais (`h1`, `a`, `tr`) | Alto se usado isoladamente em páginas com muitos elementos iguais |
+| `By.LINK_TEXT` | Texto visível exato de `<a>` | Links de navegação com rótulo estável | Médio; sensível a mudanças de redação e maiúsculas/minúsculas |
+| `By.PARTIAL_LINK_TEXT` | Trecho do texto de `<a>` | Links longos ou com sufixos variáveis | Médio/alto; pode casar com outro link parecido |
+
+---
+
+## Experimente ao vivo na página da aula
+
+::: {.callout-note}
+### Como funciona a execução interativa nesta página
+
+Os blocos executáveis abaixo usam **Pyodide** (Python em WebAssembly rodando no seu navegador, na mesma arquitetura adotada na Aula 02). Como um navegador não pode abrir processos externos do sistema operacional (`chromedriver` ou uma nova janela do Chrome), esta página disponibiliza uma **ponte de demonstração**: os comandos `webdriver.Chrome()`, `By.*`, `WebElement` e `WebDriverWait` operam diretamente sobre o documento real de `locators.html` carregado no quadro abaixo.
+
+Essa execução permite testar seletores, observar interações e provocar exceções na própria página. Para verificar o comportamento completo com o driver real do Google Chrome, siga também as instruções de execução local com `uv` na próxima seção.
+:::
+
+::: {.content-visible when-format="html"}
+```{=html}
+<section id="selenium-live-workbench" class="selenium-live-workbench" data-locators-src="../../assets/materials/06b-automacao-testes-funcionais/selenium-locators/locators.html" aria-label="Prévia ao vivo de locators.html">
+  <div class="selenium-live-toolbar">
+    <div class="selenium-live-meta">
+      <strong>Alvo da automação:</strong>
+      <code id="selenium-preview-url" class="selenium-live-url">file:///home/pyodide/locators.html</code>
+      <span id="selenium-preview-status" class="selenium-live-status" data-state="ready">Sessão pronta — locators.html carregado</span>
+    </div>
+    <div class="selenium-live-actions">
+      <button type="button" id="selenium-preview-pin" class="selenium-live-btn" aria-pressed="false">Fixar prévia ao rolar</button>
+      <button type="button" id="selenium-preview-reset" class="selenium-live-btn">Restaurar formulário</button>
+    </div>
+  </div>
+  <iframe id="selenium-target-frame" class="selenium-live-frame" title="Página de demonstração locators.html"></iframe>
+</section>
+```
+:::
+
+Execute as células em ordem clicando em **Run Code** (ou clique em **Fixar prévia ao rolar** para acompanhar as alterações no formulário enquanto percorre os blocos).
+
+### Etapa 1 — Abrir `locators.html` e preencher campos com `By.ID` e `By.NAME`
+
+Observe na prévia que `First name` e `Last name` começam com `"Jane"` e `"Doe"`. Experimente comentar uma linha `.clear()` e executar novamente para ver o efeito da concatenação.
+
+```{pyodide-python}
+from pathlib import Path
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+
+HTML = Path("/home/pyodide/locators.html").resolve()
+driver = webdriver.Chrome()
+driver.get(HTML.as_uri())
+
+first_name = driver.find_element(By.ID, "fname")
+print("Valor inicial de #fname:", repr(first_name.get_attribute("value")))
+first_name.clear()
+first_name.send_keys("Ada")
+
+driver.find_element(By.NAME, "lname").clear()
+driver.find_element(By.NAME, "lname").send_keys("Lovelace")
+
+print(
+    "Campos atualizados:",
+    driver.find_element(By.ID, "fname").get_attribute("value"),
+    driver.find_element(By.NAME, "lname").get_attribute("value"),
+)
+```
+
+### Etapa 2 — Marcar opções com `By.CSS_SELECTOR` e `By.XPATH`
+
+Mantendo a mesma sessão `driver` aberta na Etapa 1, marcamos o botão de rádio *Female* via seletor CSS composto e a caixa *Newsletter* via XPath relativo ao texto do rótulo.
+
+```{pyodide-python}
+radio_female = driver.find_element(By.CSS_SELECTOR, "input[name='gender'][value='f']")
+radio_female.click()
+
+checkbox_newsletter = driver.find_element(
+    By.XPATH,
+    "//label[normalize-space()='Newsletter:']/following-sibling::input",
+)
+checkbox_newsletter.click()
+
+print("Female selecionado?", radio_female.is_selected())
+print("Newsletter marcada?", checkbox_newsletter.is_selected())
+```
+
+### Etapa 3 — Coleções, links e a diferença entre `find_element` e `find_elements`
+
+Aqui inspecionamos listas de elementos (`By.CLASS_NAME` e `By.TAG_NAME`), links (`By.LINK_TEXT` e `By.PARTIAL_LINK_TEXT`) e comparamos o comportamento diante de um `id` inexistente (`NoSuchElementException` contra lista vazia `[]`).
+
+```{pyodide-python}
+from selenium.common.exceptions import NoSuchElementException
+
+information_fields = driver.find_elements(By.CLASS_NAME, "information")
+print(f"Campos com classe 'information': {len(information_fields)}")
+
+links = driver.find_elements(By.TAG_NAME, "a")
+print("Links encontrados:", [link.text for link in links])
+
+selenium_link = driver.find_element(By.LINK_TEXT, "Selenium Official Page")
+print("URL do link:", selenium_link.get_attribute("href"))
+
+partial_link = driver.find_element(By.PARTIAL_LINK_TEXT, "Official")
+print("Texto via busca parcial:", partial_link.text)
+
+ausentes = driver.find_elements(By.ID, "campo-inexistente")
+print("Retorno de find_elements para ID ausente:", ausentes)
+
+try:
+    driver.find_element(By.ID, "campo-inexistente")
+except NoSuchElementException as erro:
+    print("Exceção capturada em find_element:", type(erro).__name__)
+```
+
+### Etapa 4 — Enviar o formulário, aguardar com `WebDriverWait` e transformar em teste `unittest`
+
+Primeiro enviamos o formulário preenchido e aguardamos a atualização de `#resultado`. Em seguida, estruturamos exatamente o mesmo fluxo como um caso de teste `unittest.TestCase` com `setUp`, `tearDown` e `assertEqual` — mostrando na prática por que o Selenium se combina a um framework de testes para produzir um veredito automatizado.
+
+```{pyodide-python}
+import unittest
+from selenium.webdriver.support.ui import WebDriverWait
+
+wait = WebDriverWait(driver, 5)
+driver.find_element(By.CSS_SELECTOR, "button[type='submit']").click()
+
+result = wait.until(
+    lambda d: (
+        d.find_element(By.ID, "resultado").text
+        if d.find_element(By.ID, "resultado").text.startswith("Enviado:")
+        else False
+    )
+)
+print("Resultado observado:", result)
+driver.quit()
+
+
+class FormularioContatoTest(unittest.TestCase):
+    def setUp(self):
+        self.driver = webdriver.Chrome()
+        self.addCleanup(self.driver.quit)
+
+    def test_submissao_preenchida_exibe_dados_no_resultado(self):
+        self.driver.get(HTML.as_uri())
+
+        fname = self.driver.find_element(By.ID, "fname")
+        fname.clear()
+        fname.send_keys("Ada")
+
+        lname = self.driver.find_element(By.NAME, "lname")
+        lname.clear()
+        lname.send_keys("Lovelace")
+
+        self.driver.find_element(By.CSS_SELECTOR, "input[name='gender'][value='f']").click()
+        self.driver.find_element(
+            By.XPATH,
+            "//label[normalize-space()='Newsletter:']/following-sibling::input",
+        ).click()
+        self.driver.find_element(By.CSS_SELECTOR, "button[type='submit']").click()
+
+        texto_resultado = WebDriverWait(self.driver, 5).until(
+            lambda d: (
+                d.find_element(By.ID, "resultado").text
+                if d.find_element(By.ID, "resultado").text.startswith("Enviado:")
+                else False
+            )
+        )
+        self.assertEqual(
+            texto_resultado,
+            "Enviado: Ada Lovelace; gênero: f; newsletter: sim.",
+        )
+
+
+suite = unittest.defaultTestLoader.loadTestsFromTestCase(FormularioContatoTest)
+unittest.TextTestRunner(verbosity=2).run(suite)
+```
+
+### Etapa 5 — Script completo `exemplo_locators.py`
+
+A célula abaixo contém o código integral do arquivo `exemplo_locators.py` (o mesmo disponível para download e execução local via `uv`). Ao clicar em **Run Code**, ela executa a função `main()` completa do início ao fim sobre `locators.html`.
+
+```{pyodide-python}
+"""Demonstra estratégias de localização de elementos com Selenium WebDriver."""
+
+# argparse permite receber opções digitadas ao iniciar o programa pelo terminal.
+import argparse
+
+# Path ajuda a construir caminhos de arquivos locais de forma independente do sistema.
+from pathlib import Path
+
+# webdriver controla o navegador; By reúne os tipos de localizadores disponíveis.
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+
+# WebDriverWait permite esperar por uma condição sem usar pausas fixas (time.sleep).
+from selenium.webdriver.support.ui import WebDriverWait
+
+# Encontra locators.html na mesma pasta deste script e converte o caminho em absoluto.
+HTML = Path(__file__).with_name("locators.html").resolve()
+
+
+def main():
+    """Abre a página de exemplo, localiza elementos e interage com o formulário."""
+
+    # Define a interface de linha de comando e documenta a opção --headless.
+    parser = argparse.ArgumentParser(description="Demonstra localizadores do Selenium")
+
+    # store_true faz args.headless ser True se a opção for informada; caso contrário, False.
+    parser.add_argument(
+        "--headless", action="store_true", help="executa sem abrir janela"
+    )
+
+    # Lê as opções enviadas pelo usuário, por exemplo: --headless.
+    args = parser.parse_args()
+
+    # ChromeOptions reúne configurações que serão passadas ao navegador Chrome.
+    options = webdriver.ChromeOptions()
+
+    # No modo headless o navegador funciona sem exibir uma janela gráfica.
+    if args.headless:
+        options.add_argument("--headless=new")
+
+    # Inicia uma sessão WebDriver; Selenium Manager ajuda a obter o driver compatível.
+    # -->> Aqui começa o mais importante
+    driver = webdriver.Chrome(options=options)
+
+    try:
+        # Abre o arquivo HTML local no navegador usando seu endereço file://.
+        # Aqui estou abrindo um arquivo local, mas em muitos casos você usará
+        # `http://localhost:porta` ou `https://endereço-da-web-aqui`
+        driver.get(HTML.as_uri())
+
+        # Cria espera explícita de até 5 segundos para condições que ainda não ocorreram.
+        wait = WebDriverWait(driver, 5)
+
+        # By.ID localiza o elemento cujo atributo id é exatamente "fname".
+        first_name = driver.find_element(By.ID, "fname")
+
+        # Limpa o valor inicial que já está preenchido no campo.
+        first_name.clear()
+
+        # Digita um novo nome no campo localizado.
+        first_name.send_keys("Ada")
+
+        # By.NAME localiza um elemento pelo atributo name; aqui limpamos o sobrenome.
+        driver.find_element(By.NAME, "lname").clear()
+
+        # Digita o sobrenome no campo identificado por name="lname".
+        driver.find_element(By.NAME, "lname").send_keys("Lovelace")
+
+        # By.CSS_SELECTOR aceita a mesma sintaxe de seletores CSS usada em páginas web.
+        # Este seletor busca o radio input com name="gender" e value="f"; click o marca.
+
+        # CSS não é só para procurar ou aplicar estilos. A sigla significa Cascading Style Sheets — folhas de estilo em cascata —, mas os seletores CSS também formam uma linguagem para identificar elementos de uma página pelo tipo, classe, ID e atributos.
+
+        # O Selenium aproveita essa linguagem para localizar elementos no HTML. Por exemplo:
+
+        # input[name='gender'][value='f']
+
+        # Esse seletor identifica um <input> com name="gender" e value="f". Ele não altera nenhum estilo; apenas encontra o elemento correspondente.
+
+        driver.find_element(By.CSS_SELECTOR, "input[name='gender'][value='f']").click()
+
+        # By.XPATH permite navegar na estrutura HTML; normalize-space ignora espaços extras.
+        # O XPath parte do label com o texto indicado e segue ao input irmão seguinte.
+
+        # Esse XPath procura o campo <input> que aparece logo depois do rótulo “Newsletter:”.
+
+        # xpath
+        # //label[normalize-space()='Newsletter:']/following-sibling::input
+
+        # - // — procura em qualquer ponto da página, sem exigir um caminho específico desde a raiz.
+        # - label — restringe a busca a elementos <label>.
+        # - [ ... ] — aplica uma condição ao elemento.
+        # - normalize-space() — remove espaços no início e no fim do texto e reduz sequências de espaços internos.
+        # - ='Newsletter:' — exige que o texto normalizado do rótulo seja exatamente Newsletter:.
+        # - / — continua a busca a partir do label encontrado.
+        # - following-sibling:: — seleciona elementos irmãos que aparecem depois dele no HTML.
+        # - input — entre esses irmãos seguintes, seleciona os elementos <input>.
+
+        # No HTML do exercício, o <input type="checkbox"> é irmão do <label> e vem logo depois dele. Portanto, o XPath seleciona a caixa de seleção da newsletter.
+
+        driver.find_element(
+            By.XPATH,
+            "//label[normalize-space()='Newsletter:']/following-sibling::input",
+        ).click()
+
+        # By.CLASS_NAME busca pela classe; find_elements retorna todos os resultados numa lista.
+        information_fields = driver.find_elements(By.CLASS_NAME, "information")
+
+        # len informa quantos campos com essa classe existem na página.
+        print(f"Campos com classe 'information': {len(information_fields)}")
+
+        # By.TAG_NAME busca elementos pela tag HTML; aqui encontra todos os links <a>.
+
+        # Veja como o `find_elements` é bem sutil, pois tem um `s` no final, se comparado ao `find_element`
+        links = driver.find_elements(By.TAG_NAME, "a")
+
+        # Imprime o texto visível de cada link encontrado.
+        print("Links encontrados:", [link.text for link in links])
+
+        # By.LINK_TEXT procura um link pelo texto visível completo e exato.
+        selenium_link = driver.find_element(By.LINK_TEXT, "Selenium Official Page")
+
+        # get_attribute lê o atributo href, sem clicar nem sair da página de demonstração.
+        print("URL do link:", selenium_link.get_attribute("href"))
+
+        # By.PARTIAL_LINK_TEXT procura pelo trecho informado do texto visível do link.
+        partial_link = driver.find_element(By.PARTIAL_LINK_TEXT, "Official")
+
+        # Mostra o texto completo do link encontrado pela busca parcial.
+        print("Texto via busca parcial:", partial_link.text)
+
+        # Localiza o botão Submit por CSS e clica para executar o comportamento local do HTML.
+        driver.find_element(By.CSS_SELECTOR, "button[type='submit']").click()
+
+        # Espera até que o parágrafo de resultado mostre o texto atualizado após o envio.
+        result = wait.until(
+            lambda d: (
+                d.find_element(By.ID, "resultado").text
+                if d.find_element(By.ID, "resultado").text.startswith("Enviado:")
+                else False
+            )
+        )
+
+        # Exibe o resultado para que a turma observe os valores preenchidos e selecionados.
+        print("Resultado do formulário:", result)
+
+        # Mantém a janela visível até Enter; headless não precisa dessa pausa interativa.
+        if not args.headless:
+            input("Pressione Enter para encerrar o navegador...")
+    finally:
+        # Garante o encerramento do navegador mesmo se uma busca ou interação falhar.
+        driver.quit()
+
+
+# Este teste é verdadeiro ao executar este arquivo diretamente, não ao importá-lo.
+if __name__ == "__main__":
+    # Inicia o fluxo principal do exemplo.
+    main()
+```
+
+---
+
+## Conhecimento extra: preenchendo formulários com `Faker`
+
+Nos exemplos anteriores, preenchemos os campos `#fname` e `#lname` com os literais fixos `"Ada"` e `"Lovelace"`. Em formulários maiores — como o cadastro de painéis solares ou de cooperados do BVapp introduzido na Aula 06 —, repetir valores artificiais (`"teste1"`, `"abc"`) dificulta perceber problemas de formatação, acentuação ou tamanho real dos campos, enquanto copiar dados de pessoas reais para testes automatizados expõe informações pessoais desnecessariamente.
+
+Para gerar massa de dados sintética e realista em Python, podemos utilizar a biblioteca **`Faker`** [@fakerDocs]. Ao instanciá-la com a localidade brasileira (`Faker("pt_BR")`), ela produz nomes, sobrenomes, e-mails, nomes de empresas, datas e documentos no padrão do idioma, sem recorrer a registros reais de usuários.
+
+Gerar dados sintéticos deixa o teste mais próximo do uso real, mas sem alguns cuidados simples a suíte perde confiabilidade. Observe três regras práticas para usar o `Faker` com segurança:
+
+### 1. Fixe uma semente para o teste continuar repetível
+
+Pelos princípios **FIRST** apresentados por Valente, todo teste automatizado deve ser **independente** (um teste não interfere no outro) e **repetível** (*repeatable*: se rodar dez vezes no mesmo código, precisa dar sempre o mesmo resultado) [@engsoftmoderna, cap. 8, seção 8.3].
+
+Imagine que, em uma execução, o `Faker` sorteie `"João D'Ávila"` e o apóstrofo revele um erro na validação do formulário; na execução seguinte, ele sorteia `"Ana"` e o teste passa. Essa instabilidade transforma o caso em um **teste intermitente (*flaky*)**.
+
+Para evitar surpresas, fixe uma semente diretamente na instância do gerador em vez de usar `Faker.seed(...)` global [@fakerDocs]:
+
+```python
+fake = Faker("pt_BR")
+fake.seed_instance(2026)  # Garante a mesma sequência de dados em toda execução
+```
+
+### 2. Guarde o valor sorteado para usá-lo também na asserção
+
+Cada chamada a `fake.first_name()` gera um novo nome. Se você sortear um valor para digitar no campo e chamar o `Faker` outra vez na hora de conferir o resultado, o teste vai comparar nomes diferentes e falhar sem motivo:
+
+```python
+# Evite: duas chamadas geram nomes diferentes
+campo.send_keys(fake.first_name())
+assert fake.first_name() in resultado  # Comparação inconsistente
+
+# Prefira: guarde o dado gerado e reutilize no oráculo (Self-checking)
+nome = fake.first_name()
+campo.send_keys(nome)
+assert nome in resultado
+```
+
+### 3. Use o `Faker` dentro de um cenário planejado, não no lugar dele
+
+Valente alerta que sortear entradas aleatoriamente não garante boa cobertura, pois muitos valores acabam repetindo casos equivalentes enquanto fronteiras importantes ficam de fora [@engsoftmoderna, cap. 8, seção 8.10].
+
+Suponha que um formulário deva **rejeitar campo vazio** (`""`) e **limitar o nome a 50 caracteres**. Mesmo executando `fake.first_name()` cem vezes seguidas, o gerador provavelmente produzirá apenas nomes comuns válidos (`"Lucas"`, `"Mariana"`, `"Pedro"`) — e nenhum desses dois requisitos será exercitado.
+
+Em resumo: quem define **quais cenários testar** (campo válido, vazio ou no limite de tamanho) é a pessoa que projeta o teste; o `Faker` apenas fornece dados realistas para preencher o cenário escolhido.
+
+::: {.callout-warning}
+### O que é um comportamento *flaky* (teste errático)?
+
+Um **teste *flaky*** — também chamado por Valente de **teste errático** ou não determinístico — é um teste que, executado repetidas vezes sobre **exatamente o mesmo código**, ora passa e ora falha sem que ninguém tenha alterado o programa [@engsoftmoderna, cap. 8, seção 8.3].
+
+Em automação funcional web com Selenium e dados sintéticos, as causas mais comuns são:
+
+- **Sincronização por tempo fixo (`time.sleep`):** se a página responder antes da pausa, o teste passa; se demorar alguns milissegundos a mais, o teste lê o estado antigo do DOM e falha (alarme falso);
+- **Aleatoriedade sem semente controlada (`Faker` sem `seed_instance`):** um valor sorteado em uma rodada aciona um caso de borda (como acentuação, apóstrofo ou limite de caracteres), mas desaparece na rodada seguinte quando outro nome é sorteado;
+- **Estado compartilhado entre testes:** deixar resíduos no banco, em cookies ou em sementes globais (`Faker.seed(...)`), fazendo o resultado depender da ordem de execução dos testes;
+- **Dependências instáveis:** depender diretamente de relógio real do sistema, fuso horário ou serviços externos de rede sem isolamento.
+
+O risco prático de testes *flaky* é corroer a confiança da equipe na suíte: pessoas desenvolvedoras passam a ignorar falhas ou a reexecutar o pipeline "até ficar verde", o que pode ocultar defeitos reais [@engsoftmoderna, cap. 8, seção 8.3].
+:::
+
+![Fluxo de geração de dados sintéticos reproduzíveis com `Faker` e sincronização entre estímulo no Selenium e oráculo na asserção.](/assets/images/06b-automacao-testes-funcionais/faker-dados-sinteticos.png){#fig-faker-dados-sinteticos fig-alt="Diagrama mostrando fake.seed_instance(2026) e Faker('pt_BR') gerando nome e sobrenome que alimentam simultaneamente send_keys no Selenium e o texto esperado no assertEqual do unittest, respeitando os princípios FIRST e os limites de caixa-preta." width="100%"}
+
+Como resume a @fig-faker-dados-sinteticos, a semente por instância mantém o comportamento previsível enquanto o compartilhamento das variáveis geradas preserva o teste autoverificável.
+
+### Experimente `Faker` ao vivo sobre `locators.html`
+
+A célula abaixo instala o pacote puro-Python `faker` no ambiente Pyodide do navegador e executa `FormularioComFakerTest`, preenchendo e verificando três submissões sintéticas sobre a bancada de `locators.html` acima. Experimente alterar o número em `fake.seed_instance(2026)` (ou comentar essa linha) e clicar em **Run Code** para observar novos perfis brasileiros na prévia.
+
+```{pyodide-python}
+import micropip
+await micropip.install("faker")
+
+import unittest
+from pathlib import Path
+from faker import Faker
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+
+HTML = Path("/home/pyodide/locators.html").resolve()
+
+
+class FormularioComFakerTest(unittest.TestCase):
+    def setUp(self):
+        self.driver = webdriver.Chrome()
+        self.addCleanup(self.driver.quit)
+
+    def test_submissoes_com_dados_sinteticos(self):
+        fake = Faker("pt_BR")
+        fake.seed_instance(2026)
+
+        cenarios = [
+            ("f", True),
+            ("m", False),
+            ("f", True),
+        ]
+
+        for indice, (genero, assinar_newsletter) in enumerate(cenarios, start=1):
+            nome = fake.first_name()
+            sobrenome = fake.last_name()
+
+            with self.subTest(caso=indice, nome=nome, sobrenome=sobrenome, genero=genero):
+                self.driver.get(HTML.as_uri())
+
+                campo_nome = self.driver.find_element(By.ID, "fname")
+                campo_nome.clear()
+                campo_nome.send_keys(nome)
+
+                campo_sobrenome = self.driver.find_element(By.NAME, "lname")
+                campo_sobrenome.clear()
+                campo_sobrenome.send_keys(sobrenome)
+
+                self.driver.find_element(
+                    By.CSS_SELECTOR,
+                    f"input[name='gender'][value='{genero}']",
+                ).click()
+
+                if assinar_newsletter:
+                    self.driver.find_element(
+                        By.XPATH,
+                        "//label[normalize-space()='Newsletter:']/following-sibling::input",
+                    ).click()
+
+                self.driver.find_element(By.CSS_SELECTOR, "button[type='submit']").click()
+
+                resultado = WebDriverWait(self.driver, 5).until(
+                    lambda d: (
+                        d.find_element(By.ID, "resultado").text
+                        if d.find_element(By.ID, "resultado").text.startswith("Enviado:")
+                        else False
+                    )
+                )
+                esperado = (
+                    f"Enviado: {nome} {sobrenome}; "
+                    f"gênero: {genero}; "
+                    f"newsletter: {'sim' if assinar_newsletter else 'não'}."
+                )
+                print(f"[Caso {indice}] {resultado}")
+                self.assertEqual(resultado, esperado)
+
+
+suite = unittest.defaultTestLoader.loadTestsFromTestCase(FormularioComFakerTest)
+unittest.TextTestRunner(verbosity=2).run(suite)
+```
+
+---
+
+## Execução local no terminal com `uv`
+
+Para executar o exemplo fora da página web, controlando uma janela real do Google Chrome via protocolo WebDriver:
+
+1. **Pré-requisitos:** Python 3.11+, `uv` e Google Chrome instalados. Na primeira execução, o *Selenium Manager* pode exigir acesso à internet para obter o driver compatível com a versão do Chrome instalada.
+2. **Download dos arquivos:** obtenha [`locators.html`](../../assets/materials/06b-automacao-testes-funcionais/selenium-locators/locators.html), [`exemplo_locators.py`](../../assets/materials/06b-automacao-testes-funcionais/selenium-locators/exemplo_locators.py), [`exemplo_faker.py`](../../assets/materials/06b-automacao-testes-funcionais/selenium-locators/exemplo_faker.py), [`pyproject.toml`](../../assets/materials/06b-automacao-testes-funcionais/selenium-locators/pyproject.toml), [`uv.lock`](../../assets/materials/06b-automacao-testes-funcionais/selenium-locators/uv.lock) e [`README.md`](../../assets/materials/06b-automacao-testes-funcionais/selenium-locators/README.md) na mesma pasta.
+3. **Instalação e execução no terminal:**
+
+```bash
+uv sync
+uv run python exemplo_locators.py
+uv run python exemplo_faker.py
+```
+
+Para executar sem abrir janela gráfica (e sem pausa interativa ao final):
+
+```bash
+uv run python exemplo_locators.py --headless
+uv run python exemplo_faker.py --headless --seed 2026
+```
+
+### Roteiro de exploração local
+
+1. Execute `exemplo_locators.py` e observe no terminal os elementos encontrados e o texto impresso em `Resultado do formulário:`.
+2. Troque um seletor no código (por exemplo, o seletor CSS do campo de gênero) e observe como a localização muda.
+3. Experimente informar um ID inexistente em `find_element` e observe a exceção `NoSuchElementException`.
+4. Compare `find_element` (que espera um único elemento) com `find_elements` (que retorna uma lista, possivelmente vazia).
+5. Execute `exemplo_faker.py --headless` duas vezes com a mesma semente (`--seed 2026`) e depois com `--seed 99`, observando a repetibilidade controlada dos nomes gerados.
+
+---
+
+## Exemplo mais completo em projeto real de disciplina
+
+Para observar como esses elementos funcionam juntos em uma aplicação web completa — além do formulário isolado `locators.html` —, consulte o diretório [`specs/`](https://github.com/maxwellamaral/maxwellamaral.github.io/tree/main/specs) do projeto didático **Sistema de Controle de Garantias de Produtos (SCGP)** (<https://github.com/maxwellamaral/maxwellamaral.github.io/tree/main/specs>) [@amaralSpecsSCGP2026].
+
+Nesse material, de outra disciplina ministrada por mim, você encontrará os mesmos fundamentos desta aula aplicados em escala de sistema:
+
+- **Rastreabilidade entre artefatos:** os testes funcionais (como `specs/tests/products/test_UCS001_manter_produtos.py`) são derivados dos requisitos (`specs/requirements/`), dos casos de uso e dos *wireframes* (`specs/design/`), já estruturados antes da implementação completa (pré-implementação / TDD);
+- **Combinação de ferramentas:** integração de `Selenium WebDriver` (`By`, `WebDriverWait`, `Select` e tratamento explícito de exceções como `NoSuchElementException` e `TimeoutException`), `unittest` e `Faker` em fluxos completos de cadastro, consulta, edição e exclusão;
+- **Manutenibilidade dos seletores:** centralização de rotas e localizadores em dicionários (`ROUTES` e `LOCATORS`), prática recomendada para reduzir o impacto de alterações na interface HTML sobre a suíte de testes;
+- **Automação da execução:** gerenciamento de dependências com `uv` e script auxiliar (`specs/tests/run_tests.sh`) parametrizável por navegador, URL base, modo *headless* e tempo limite de espera.
+
+---
+
+## Para revisar
+
+1. Por que afirmar que “o Selenium é um framework de testes” é impreciso? Que responsabilidades pertencem ao Selenium WebDriver e quais pertencem a `unittest` ou `pytest`?
+2. Na pirâmide de testes discutida por Marco Túlio Valente, onde ficam os testes de interface com o usuário e quais são suas principais desvantagens em relação aos testes de unidade?
+3. Em `locators.html`, o que ocorre no campo `#fname` se chamarmos `send_keys("Ada")` sem chamar `.clear()` antes?
+4. Por que o seletor XPath `//label[normalize-space()='Newsletter:']/following-sibling::input` funciona em `locators.html`, mas pode tornar-se frágil após uma mudança de layout? Que estratégia mais estável poderia substituí-lo nesse formulário?
+5. Em que situação `find_elements` é preferível a `find_element` dentro de um caso de teste automatizado, como ocorre na Aula 06?
+6. Por que `WebDriverWait` com `until(...)` é preferível a uma pausa fixa com `time.sleep(...)` após clicar em `Submit`?
+7. Ao preencher formulários com `Faker`, por que devemos fixar a semente com `seed_instance(...)` e por que a geração sintética de dados não substitui o projeto de casos por classes de equivalência?
+
+## Leituras e referências
+
+::: {#refs}
+:::

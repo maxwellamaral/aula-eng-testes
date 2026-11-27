@@ -1,0 +1,136 @@
+---
+title: "Aula 06B — Laboratório de Automação de Testes Funcionais"
+subtitle: "Localizadores Selenium, sincronização, asserções com unittest e dados sintéticos com Faker"
+lang: pt-BR
+format:
+  html:
+    toc: true
+    toc-depth: 3
+bibliography: ../references.bib
+---
+
+::: {.callout-important}
+## Escopo e ambiente da prática
+
+Este roteiro consolida os fundamentos de automação no navegador antes da próxima etapa do desenvolvimento incremental em Django. Você trabalhará sobre um *fixture* HTML autocontido (`locators.html`) e dois scripts Python (`exemplo_locators.py` e `exemplo_faker.py`), sem depender de servidor backend nem alterar a aplicação do BVapp neste laboratório.
+
+Se o ambiente local com Google Chrome não estiver disponível na estação, execute as etapas equivalentes diretamente na bancada interativa do [conteúdo da Aula 06B](index.qmd) e registre no protocolo quais observações ocorreram via navegador local e quais ocorreram via Pyodide.
+:::
+
+## 1. Objetivos de aprendizagem
+
+Ao concluir este laboratório, você deverá ser capaz de:
+
+- configurar e executar uma sessão local de testes com `uv`, Python 3.11+ e Selenium WebDriver (em modo com janela e `--headless`);
+- relacionar cada elemento de uma página HTML à estratégia de localização `By.*` mais estável e justificar essa escolha;
+- distinguir na prática o retorno e o diagnóstico de `find_element` versus `find_elements`, e de `time.sleep` versus `WebDriverWait`;
+- converter uma inspeção exploratória com `print(...)` em um caso de teste verificável com `unittest.TestCase`;
+- aplicar `Faker("pt_BR")` com `seed_instance(...)` preservando repetibilidade e sincronia com o oráculo;
+- projetar uma tabela inicial de localizadores para uma tela da Epic do próprio grupo sem confundir requisitos com convenções de HTML.
+
+## 2. Pré-requisitos e materiais necessários
+
+- **Ferramentas locais:** Python 3.11+, gerenciador `uv` e navegador Google Chrome instalado (na primeira execução, o *Selenium Manager* pode necessitar de acesso à internet para obter o driver compatível).
+- **Arquivos da prática** (disponíveis para download em `assets/materials/06b-automacao-testes-funcionais/selenium-locators/`):
+
+| Arquivo | Papel neste roteiro |
+|---|---|
+| [`locators.html`](../../assets/materials/06b-automacao-testes-funcionais/selenium-locators/locators.html) | Página HTML local de prática com formulário, rádio, checkbox, link e área `#resultado` |
+| [`exemplo_locators.py`](../../assets/materials/06b-automacao-testes-funcionais/selenium-locators/exemplo_locators.py) | Demonstra as 8 estratégias `By.*`, interações e `WebDriverWait` |
+| [`exemplo_faker.py`](../../assets/materials/06b-automacao-testes-funcionais/selenium-locators/exemplo_faker.py) | Demonstra `Faker("pt_BR")`, `seed_instance` e `unittest.TestCase` com `subTest` |
+| [`pyproject.toml`](../../assets/materials/06b-automacao-testes-funcionais/selenium-locators/pyproject.toml) e [`uv.lock`](../../assets/materials/06b-automacao-testes-funcionais/selenium-locators/uv.lock) | Dependências reproduzíveis (`selenium` e `faker`) |
+
+Consulte também o [conteúdo canônico da Aula 06B](index.qmd) e os [slides da aula](slides.qmd).
+
+## 3. Etapas práticas
+
+### Etapa 1 — Preparar o ambiente e observar a execução base
+
+Coloque todos os arquivos acima na mesma pasta de trabalho, abra o terminal nessa pasta e execute:
+
+```bash
+uv sync
+uv run python exemplo_locators.py
+```
+
+1. Observe a janela do navegador abrir com `locators.html`, os campos preenchidos com `Ada` e `Lovelace`, a seleção de *Female* e *Newsletter*, e o texto exibido em `#resultado`.
+2. Pressione `Enter` no terminal para encerrar a sessão (`driver.quit()`).
+3. Execute novamente em modo sem janela gráfica e registre a saída impressa no terminal:
+
+```bash
+uv run python exemplo_locators.py --headless
+```
+
+### Etapa 2 — Experimentos controlados com localizadores e falhas
+
+Realize cada alteração temporária abaixo em uma cópia de estudo de `exemplo_locators.py` (ou na célula interativa da página da aula). **Antes de executar**, preencha a sua previsão; depois, registre o que ocorreu de fato e restaure o código ao estado original.
+
+| Experimento | O que alterar | Previsão antes de rodar | O que foi observado |
+|---|---|---|---|
+| A — Omitir limpeza | Remover `first_name.clear()` antes de `send_keys("Ada")` | | |
+| B — ID ausente (singular) | Buscar `By.ID, "nao-existe"` com `find_element` | | |
+| C — ID ausente (plural) | Buscar `By.ID, "nao-existe"` com `find_elements` | | |
+| D — Substituir XPath | Trocar o XPath de `Newsletter` por `By.ID, "newsletter"` | | |
+| E — Condição impossível | Mudar `startswith("Enviado:")` no `WebDriverWait` para `startswith("Erro:")` | | |
+
+Explique por escrito por que a estratégia do Experimento D (`By.ID`) é menos frágil diante de mudanças de layout do que o XPath original (`following-sibling::input`) [@engsoftmoderna, seção 8.9].
+
+### Etapa 3 — Transformar inspeção em asserção (`unittest`)
+
+Com base em `FormularioContatoTest` apresentado na aula, crie um segundo método de teste dentro da classe (sem apagar o primeiro) para verificar o envio **sem selecionar gênero e sem marcar a newsletter** (preenchendo apenas `First name` e `Last name`).
+
+1. Consulte o código JavaScript de `locators.html` para determinar o **oráculo** exato esperado em `#resultado` quando `gender` e `newsletter` não são selecionados.
+2. Execute o teste e confirme que ambos os métodos passam com `unittest`.
+
+### Etapa 4 — Dados sintéticos reproduzíveis com `Faker`
+
+Execute o segundo script da pasta de materiais variando a semente informada pela linha de comando:
+
+```bash
+uv run python exemplo_faker.py --headless --seed 2026
+uv run python exemplo_faker.py --headless --seed 2026
+uv run python exemplo_faker.py --headless --seed 99
+```
+
+1. Compare os nomes gerados nas duas execuções com `--seed 2026` e na execução com `--seed 99`.
+2. Explique como `exemplo_faker.py` garante sincronia entre o valor digitado no formulário e a string comparada em `self.assertEqual(resultado, esperado)`.
+3. Indique um caso de borda ou entrada inválida de um formulário real que **não** seria coberto apenas sorteando nomes com `Faker("pt_BR")` [@engsoftmoderna, seção 8.10].
+
+### Etapa 5 — Mapa inicial de localizadores para a Epic do grupo
+
+Escolha uma tela pequena da Epic do próprio grupo no BVapp (a mesma delimitada para o recorte da Aula 06) e inspire-se na separação entre rotas e localizadores adotada no projeto de referência SCGP [@amaralSpecsSCGP2026].
+
+Elabore um quadro com pelo menos **quatro elementos** previstos na tela, separando explicitamente o que vem do **requisito** daquilo que é uma **convenção de HTML/teste**:
+
+| Elemento / campo (requisito) | Tipo de controle esperado | Estratégia `By` sugerida | Seletor proposto (convenção) | Justificativa de estabilidade |
+|---|---|---|---|---|
+| Exemplo: *Cooperado* (obrigatório) | Lista de seleção (`<select>`) | `By.NAME` ou `By.ID` | `cooperado` | Independente de estilo CSS ou hierarquia de `<div>` |
+
+## 4. Evidências esperadas
+
+Ao concluir a prática, conserve em seu registro de laboratório:
+
+1. Saída de terminal de `exemplo_locators.py --headless` e das três execuções de `exemplo_faker.py --headless`.
+2. Tabela preenchida da Etapa 2 (previsão versus observação) com a justificativa de fragilidade do XPath.
+3. Código e resultado de execução do novo método `unittest` criado na Etapa 3.
+4. Respostas curtas às três questões da Etapa 4 sobre repetibilidade, oráculo e limites do `Faker`.
+5. Quadro de localizadores da Etapa 5 para o recorte da Epic do grupo.
+
+## 5. Critérios de conclusão
+
+- [ ] `exemplo_locators.py` executado com sucesso e todas as 8 estratégias `By.*` relacionadas aos elementos de `locators.html`.
+- [ ] Diferença entre `NoSuchElementException` (`find_element`) e lista vazia (`find_elements`) observada e explicada.
+- [ ] Novo caso `unittest` para envio sem gênero/newsletter implementado e aprovado com oráculo justificado pelo comportamento de `locators.html`.
+- [ ] Repetibilidade de `exemplo_faker.py` verificada entre execuções com mesma semente e com semente distinta.
+- [ ] Mapa de localizadores da Epic do grupo elaborado mantendo explícita a separação entre regras do requisito e convenções de implementação.
+
+## 6. Referências e materiais relacionados
+
+- [Conteúdo da Aula 06B — Automação de Testes Funcionais](index.qmd)
+- [Slides da Aula 06B](slides.qmd)
+- [Aula 06 — Introdução ao TDD](../06-introducao-tdd/index.qmd)
+- Documentação oficial do Selenium sobre localizadores, interações e esperas [@seleniumLocators; @seleniumInteractions; @seleniumWaits; @seleniumFinders]
+- Valente: pirâmide de testes, testes de interface, princípios FIRST e seleção de dados de teste [@engsoftmoderna, cap. 8]
+- Percival: testes funcionais externos, `unittest` e remoção de pausas fixas [@percival2024early, caps. 1–2, 4 e 6]
+- Pressman e Maxim: validação e teste de mecanismos de interface web [@pressman2016, cap. 22 e seção 25.4.2]
+- Documentação do Faker [@fakerDocs] e projeto de referência SCGP [@amaralSpecsSCGP2026]

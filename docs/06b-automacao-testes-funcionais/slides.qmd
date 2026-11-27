@@ -1,0 +1,341 @@
+---
+title: "Aula 06B — Automação de Testes Funcionais"
+subtitle: "Selenium WebDriver, localizadores de elementos e interação com interfaces web"
+author: "Prof. Me. Maxwell Anderson Ielpo do Amaral"
+institute: "Instituto Federal de Educação, Ciência e Tecnologia da Paraíba (IFPB) — Campus João Pessoa"
+lang: pt-BR
+engine: markdown
+bibliography: ../references.bib
+format:
+  revealjs:
+    theme: dark
+    width: 1280
+    height: 720
+    slide-level: 2
+    slide-number: true
+    chalkboard: true
+    preview-links: auto
+    code-fold: false
+    css:
+      - ../../assets/css/slides.css
+      - ../../assets/css/code-examples.css
+    include-after-body:
+      - _exemplos-codigo.html
+      - text: |
+          <script src="../../assets/js/diagram-lightbox.js"></script>
+          <script src="../../assets/js/code-examples.js"></script>
+---
+
+## Automação de Testes Funcionais {.section .lead}
+
+**Selenium WebDriver, localizadores e `Faker`**
+
+Detalhamento técnico do ciclo externo apresentado na Aula 06
+
+[Conteúdo da aula](index.qmd){.slide-link} · [Laboratório 06B](laboratorio.qmd){.slide-link}
+
+## Objetivos da sessão {.example}
+
+Ao final desta apresentação e da prática guiada, você deverá ser capaz de:
+
+- **posicionar** o Selenium na pirâmide de testes e distingui-lo de `unittest` e `pytest`;
+- **selecionar** a estratégia `By.*` mais adequada e menos frágil para cada elemento HTML;
+- **diferenciar** `find_element` de `find_elements` diante de elementos ausentes;
+- **substituir** pausas fixas por esperas explícitas com `WebDriverWait`;
+- **combinar** Selenium, `unittest` e `Faker` com semente controlada e oráculo coerente.
+
+## Por que automatizar testes de interface? {.question}
+
+Em testes manuais, uma pessoa precisa repetir cliques e digitações a cada alteração do sistema — processo **lento, caro e repetitivo** [@engsoftmoderna, cap. 8].
+
+**Se o programa executa o navegador para nós, o Selenium já é um framework completo de testes?**
+
+::: notes
+Provocar a turma antes de revelar a resposta. Muitos estudantes confundem ferramenta de automação de navegador com framework de teste (xUnit) ou metodologia (TDD).
+:::
+
+## O que é (e o que não é) o Selenium {.concept .definition}
+
+- **O que é:** ferramenta de automação de testes funcionais de interface web — também chamados de testes de UI ou <span class="custom-tooltip">**ponta a ponta (E2E)**<span class="tooltip-box"><strong>Testes End-to-End (E2E):</strong> exercitam um fluxo completo da aplicação sob a perspectiva da pessoa usuária, passando pela interface real no navegador até a resposta observável.</span></span>.
+- **Como opera:** via <span class="custom-tooltip">**WebDriver**<span class="tooltip-box"><strong>WebDriver:</strong> protocolo e API que envia comandos do script Python (abrir página, localizar elementos, digitar, clicar) para o driver do navegador real.</span></span>, simula uma pessoa usuária no navegador.
+- **O que não é:** não é metodologia nem framework completo de testes — em Python, combina-se com `unittest` ou `pytest` para estruturar casos, preparar o ambiente e verificar asserções.
+
+::: notes
+Reforçar a conexão com os dois parágrafos iniciais do texto canônico e com a Aula 06 (ciclo externo no navegador).
+:::
+
+## Onde o Selenium atua na pirâmide {.concept}
+
+<img src="../../assets/images/06b-automacao-testes-funcionais/piramide-testes-selenium.png" alt="Pirâmide de testes automatizados em três níveis (unidade, integração e sistema/UI/E2E), destacando a atuação do Selenium no topo." style="height: 440px; width: auto; max-width: 100%; object-fit: contain;"/>
+
+<center>[@engsoftmoderna, cap. 8, introdução e seção 8.9]</center>
+
+::: notes
+Clique na imagem para usar o lightbox se precisar destacar os eixos laterais. Testes de UI são menos numerosos, mais lentos e mais sensíveis a alterações no HTML.
+:::
+
+## Divisão de responsabilidades na execução {.concept}
+
+<img src="../../assets/images/06b-automacao-testes-funcionais/arquitetura-papel-selenium.png" alt="Diagrama em quatro blocos mostrando a cooperação entre unittest/pytest, biblioteca Selenium em Python, driver do navegador e navegador real com DOM." style="max-height: 410px; width: auto; max-width: 96%; object-fit: contain;"/>
+
+<center>[@engsoftmoderna, cap. 8; @percival2024early, caps. 1–2]</center>
+
+::: notes
+Destacar a seta de retorno: o navegador apenas devolve o estado observado no DOM; quem julga se passou ou falhou é a asserção do framework contra o oráculo.
+:::
+
+## Não confunda ferramenta, alcance e método {.example}
+
+| Dimensão | Papel na prática com Selenium | Exemplo concreto |
+|---|---|---|
+| Ferramenta de navegador | Localiza nós no DOM e simula ações | `webdriver.Chrome`, `By`, `WebDriverWait` |
+| Framework de testes | Organiza casos, limpeza e asserções | `unittest` / `pytest` |
+| Alcance | Sistema / UI / ponta a ponta (E2E) | Fluxo completo no formulário |
+| Base de elaboração | Caixa-preta (comportamento visível) | Rótulos, envio e `#resultado` |
+| Prática (opcional) | Teste externo dentro do ciclo TDD | `PaginaInclusaoPainelTest` (Aula 06) |
+
+::: notes
+Retomar a lição da Aula 06: automatizar com Selenium não implica que o teste seja caixa-branca nem dispensa testes de unidade e integração.
+:::
+
+## Da Aula 06 para o *fixture* `locators.html` {.example}
+
+Na Aula 06, já usamos `By.TAG_NAME`, `By.NAME` e `By.CSS_SELECTOR` em `PaginaInclusaoPainelTest` e `CenariosRF001Test`.
+
+Agora isolamos essas mecânicas em **`locators.html`** — um formulário local autocontido — para dominar localizadores, interações e esperas antes da persistência no Django [@pressman2016, seção 25.4.2].
+
+<a href="#codigo-1" class="slide-link" data-code-example="codigo-1" aria-haspopup="dialog">Ver `locators.html` completo</a>
+
+## Por dentro do formulário `locators.html` {.example}
+
+```html
+<form id="contact-form" action="#resultado" method="get">
+  <fieldset>
+    <legend>Gender</legend>
+    <label><input type="radio" name="gender" value="m"> Male</label>
+    <label><input type="radio" name="gender" value="f"> Female</label>
+  </fieldset>
+  <label for="fname">First name:</label><br>
+  <input class="information" type="text" id="fname" name="fname" value="Jane"><br>
+  <label for="lname">Last name:</label><br>
+  <input class="information" type="text" id="lname" name="lname" value="Doe"><br>
+  <label for="newsletter">Newsletter:</label>
+  <input type="checkbox" id="newsletter" name="newsletter" value="1"><br>
+  <button type="submit">Submit</button>
+</form>
+```
+
+<a href="#codigo-1" class="slide-link" data-code-example="codigo-1" aria-haspopup="dialog">Abrir `locators.html` completo (incluindo script JS)</a>
+
+::: notes
+Apontar os quatro pontos-chave do HTML: valores iniciais Jane/Doe, rádios com mesmo name, checkbox irmão do label Newsletter e listener submit local sem servidor.
+:::
+
+## Mapa visual de localizadores no DOM {.example}
+
+<img src="../../assets/images/06b-automacao-testes-funcionais/mapa-localizadores-dom.png" alt="Correspondência visual entre os elementos do formulário locators.html e as estratégias By de exemplo_locators.py." style="height: 450px; width: auto; max-width: 100%; object-fit: contain;"/>
+
+<center>Fonte do fixture adaptado: [@seleniumFinders]</center>
+
+::: notes
+Usar o zoom do lightbox para percorrer o formulário do topo ao rodapé ligando cada elemento ao seletor correspondente em exemplo_locators.py.
+:::
+
+## Abrindo e encerrando a sessão com segurança {.example}
+
+```python
+HTML = Path(__file__).with_name("locators.html").resolve()
+
+options = webdriver.ChromeOptions()
+if args.headless:
+    options.add_argument("--headless=new")
+
+driver = webdriver.Chrome(options=options)
+try:
+    driver.get(HTML.as_uri())
+    wait = WebDriverWait(driver, 5)
+    ...
+finally:
+    driver.quit()
+```
+
+<a href="#codigo-2" class="slide-link" data-code-example="codigo-2" aria-haspopup="dialog">Ver `exemplo_locators.py` completo</a>
+
+::: notes
+Explicar que Path(__file__).with_name("locators.html") evita caminhos quebrados entre sistemas operacionais e que try/finally (ou addCleanup no unittest) evita deixar processos do Chrome órfãos.
+:::
+
+## E se esquecermos `.clear()` antes de digitar? {.question}
+
+Em `locators.html`, os campos iniciam preenchidos:
+
+- `id="fname"` tem `value="Jane"`
+- `name="lname"` tem `value="Doe"`
+
+```python
+first_name = driver.find_element(By.ID, "fname")
+first_name.clear()
+first_name.send_keys("Ada")
+```
+
+**Sem `.clear()`, o Selenium digitaria após o texto atual, gerando `"JaneAda"`!** [@seleniumInteractions]
+
+::: notes
+Esse é um erro clássico de alunos ao testar telas de edição ou campos com valor padrão (Pressman, seção 25.4.2).
+:::
+
+## Seletores compostos vs. navegação no DOM {.example}
+
+::::: columns
+::: {.column width="48%"}
+**`By.CSS_SELECTOR`**
+
+```python
+driver.find_element(
+    By.CSS_SELECTOR,
+    "input[name='gender'][value='f']",
+).click()
+```
+
+- Combina tag e múltiplos atributos
+- Curto e desacoplado da ordem de tags
+:::
+
+::: {.column width="52%"}
+**`By.XPATH`**
+
+```python
+driver.find_element(
+    By.XPATH,
+    "//label[normalize-space()="
+    "'Newsletter:']"
+    "/following-sibling::input",
+).click()
+```
+
+- Navega a partir do texto do `<label>`
+- <span class="custom-tooltip">**Maior fragilidade de UI**<span class="tooltip-box"><strong>Fragilidade de UI:</strong> se alguém envolver o checkbox em uma nova <code>&lt;div&gt;</code>, o eixo <em>following-sibling</em> deixa de encontrar o elemento e o teste quebra sem mudança de comportamento funcional.</span></span> se a árvore mudar
+:::
+:::::
+
+::: notes
+Comparar com o checkbox de Newsletter: como ele tem id="newsletter", em produção By.ID seria ainda mais estável; o XPath aqui tem papel didático.
+:::
+
+## Estratégias `By` — Parte 1: Atributos e seletores {.concept}
+
+| Estratégia | Critério de busca | Risco de fragilidade |
+|---|---|---|
+| `By.ID` | Atributo `id` único (`"fname"`) | Baixo, se o `id` for estável |
+| `By.NAME` | Atributo `name` de formulário (`"lname"`) | Baixo/médio |
+| `By.CSS_SELECTOR` | Sintaxe CSS (`"button[type='submit']"`) | Baixo/médio |
+| `By.XPATH` | Caminho e predicados no DOM | Alto se acoplado à hierarquia |
+
+[@seleniumLocators; @engsoftmoderna, seção 8.9]
+
+## Estratégias `By` — Parte 2: Agrupamentos e links {.concept}
+
+| Estratégia | Critério de busca | Risco de fragilidade |
+|---|---|---|
+| `By.CLASS_NAME` | Classe CSS (`"information"`) | Médio (classes visuais mudam) |
+| `By.TAG_NAME` | Etiqueta HTML (`"a"`, `"h1"`) | Alto se usada sozinha |
+| `By.LINK_TEXT` | Texto visível exato de `<a>` | Médio (sensível à redação) |
+| `By.PARTIAL_LINK_TEXT` | Trecho do texto visível de `<a>` | Médio/alto (ambiguidade) |
+
+[@seleniumLocators]
+
+::: notes
+Lembrar que em selenium_link.get_attribute("href") inspecionamos o destino do link sem clicar nem sair da página em teste.
+:::
+
+## `find_element` vs. `find_elements` {.concept}
+
+| Método | Quando encontra 1+ | Quando não encontra |
+|---|---|---|
+| `find_element(by, sel)` | Retorna o primeiro `WebElement` | Lança `NoSuchElementException` |
+| `find_elements(by, sel)` | Retorna `list[WebElement]` | Retorna lista vazia `[]` |
+
+```python
+information_fields = driver.find_elements(By.CLASS_NAME, "information")
+links = driver.find_elements(By.TAG_NAME, "a")
+```
+
+Na Aula 06, combinamos `find_elements` com `assertEqual(len(controles), 1, ...)` para gerar mensagens de falha claras ligadas ao requisito [@percival2024early, cap. 4].
+
+## Sincronização: pausa fixa vs. `WebDriverWait` {.concept}
+
+<img src="../../assets/images/06b-automacao-testes-funcionais/sincronizacao-webdriverwait.png" alt="Linha do tempo comparando time.sleep (curto falha, longo desperdiça tempo) com WebDriverWait (sonda condição e prossegue assim que fica verdadeira)." style="max-height: 410px; width: auto; max-width: 96%; object-fit: contain;"/>
+
+<center>[@seleniumWaits; @percival2024early, cap. 6]</center>
+
+::: notes
+Enfatizar o conceito de teste flaky causado por time.sleep arbitrário e como WebDriverWait(..., 5).until(...) elimina espera ociosa.
+:::
+
+## Do `print(...)` para um caso `unittest` {.example}
+
+`exemplo_locators.py` apenas imprime `Resultado do formulário: ...` para conferência humana. Em uma suíte automatizada, precisamos de **oráculo e asserção**:
+
+```python
+class FormularioContatoTest(unittest.TestCase):
+    def setUp(self):
+        self.driver = webdriver.Chrome()
+        self.addCleanup(self.driver.quit)
+
+    def test_submissao_preenchida_exibe_dados_no_resultado(self):
+        ...
+        texto = WebDriverWait(self.driver, 5).until(...)
+        self.assertEqual(texto, "Enviado: Ada Lovelace; gênero: f; newsletter: sim.")
+```
+
+<a href="#codigo-3" class="slide-link" data-code-example="codigo-3" aria-haspopup="dialog">Ver `FormularioContatoTest` completo</a>
+
+## Dados sintéticos com `Faker` e semente controlada {.concept}
+
+<img src="../../assets/images/06b-automacao-testes-funcionais/faker-dados-sinteticos.png" alt="Fluxo mostrando fake.seed_instance(2026) e Faker('pt_BR') alimentando simultaneamente send_keys no Selenium e a expectativa no assertEqual." style="max-height: 410px; width: auto; max-width: 96%; object-fit: contain;"/>
+
+<center>[@engsoftmoderna, seções 8.3 e 8.10; @fakerDocs]</center>
+
+::: notes
+Mostrar as três faixas na base da figura: independência, determinismo (FIRST) e limite perante classes de equivalência.
+:::
+
+## Três regras para usar `Faker` sem enfraquecer a suíte {.example}
+
+```python
+fake = Faker("pt_BR")
+fake.seed_instance(2026)  # 1. Evita comportamento flaky com semente isolada
+
+nome = fake.first_name()  # 2. Guarde o valor para reusar no oráculo
+campo.send_keys(nome)
+self.assertIn(nome, resultado)
+```
+
+1. **Semente por instância:** sem `seed_instance`, a aleatoriedade gera <span class="custom-tooltip">**comportamento *flaky***<span class="tooltip-box"><strong>Teste flaky (errático):</strong> teste que ora passa, ora falha sobre o mesmo código, sem alteração no sistema, minando a confiança na suíte.</span></span>.
+2. **Oráculo sincronizado:** nunca chame `fake.first_name()` de novo na asserção.
+3. **Cenário primeiro:** `Faker` preenche partições já planejadas; não substitui vazio (`""`) nem valores-limite [@engsoftmoderna, seção 8.10].
+
+<a href="#codigo-4" class="slide-link" data-code-example="codigo-4" aria-haspopup="dialog">Ver `exemplo_faker.py` completo</a>
+
+## Do exemplo isolado ao projeto completo (SCGP) {.example}
+
+Como esses conceitos aparecem quando a aplicação cresce? No repositório **Sistema de Controle de Garantias de Produtos (SCGP)** [@amaralSpecsSCGP2026]:
+
+- **Rastreabilidade:** testes funcionais (`specs/tests/products/test_UCS001_manter_produtos.py`) ligados a requisitos e *wireframes*;
+- **Centralização de seletores:** dicionários `ROUTES` e `LOCATORS` reduzem retrabalho quando o HTML muda;
+- **Integração de ferramentas:** `Selenium`, `unittest`, `Faker` e execução parametrizada com `uv` e `run_tests.sh`.
+
+[Explorar `specs/` do projeto SCGP](https://github.com/maxwellamaral/maxwellamaral.github.io/tree/main/specs){.slide-link}
+
+## Síntese e próximos passos {.takeaway}
+
+- **Selenium** automatiza o navegador no topo da pirâmide; **`unittest`/`pytest`** estruturam os casos e verificam o oráculo.
+- Prefira **seletores curtos e estáveis** (`By.ID`, `By.NAME`, `By.CSS_SELECTOR`) e use **`find_elements`** quando precisar contar ou evitar exceção precoce.
+- Troque `time.sleep` por **`WebDriverWait`** e isole dados sintéticos do **`Faker`** com `seed_instance`.
+
+[Conteúdo interativo da Aula 06B](index.qmd){.slide-link} · [Roteiro do Laboratório 06B](laboratorio.qmd){.slide-link}
+
+## Referências {.smaller}
+
+::: {#refs}
+:::

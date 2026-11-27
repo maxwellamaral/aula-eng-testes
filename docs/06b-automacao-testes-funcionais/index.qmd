@@ -1,0 +1,26 @@
+---
+title: "Aula 06B — Automação de Testes Funcionais"
+subtitle: "Selenium WebDriver, localizadores de elementos e interação com interfaces web"
+lang: pt-BR
+engine: markdown
+format:
+  html:
+    toc: true
+    include-after-body:
+      - text: |
+          <script src="../../assets/js/selenium-pyodide-bridge.js"></script>
+---
+
+::: {.callout-tip}
+## Material da aula
+
+- 📚 [Aula 06 — Introdução ao TDD: do requisito ao primeiro comportamento web](../06-introducao-tdd/index.qmd)
+- 🖥️ [Visualizar apresentação de slides](slides.qmd)
+- 🧪 [Laboratório 06B — Automação de Testes Funcionais](laboratorio.qmd)
+- 📄 [Fixture HTML de prática (`locators.html`)](../../assets/materials/06b-automacao-testes-funcionais/selenium-locators/locators.html)
+- 🐍 [Script completo (`exemplo_locators.py`)](../../assets/materials/06b-automacao-testes-funcionais/selenium-locators/exemplo_locators.py) · [Script com `Faker` (`exemplo_faker.py`)](../../assets/materials/06b-automacao-testes-funcionais/selenium-locators/exemplo_faker.py)
+- 📦 [Configuração do ambiente (`pyproject.toml`)](../../assets/materials/06b-automacao-testes-funcionais/selenium-locators/pyproject.toml) · [`uv.lock`](../../assets/materials/06b-automacao-testes-funcionais/selenium-locators/uv.lock) · [`README.md`](../../assets/materials/06b-automacao-testes-funcionais/selenium-locators/README.md)
+- 🌐 [Projeto completo de referência (`SCGP / specs`)](https://github.com/maxwellamaral/maxwellamaral.github.io/tree/main/specs)
+:::
+
+{{< include _content.qmd >}}

@@ -1,0 +1,380 @@
+<!-- Exemplos integrais da Aula 06B para consulta na janela expansível dos slides. -->
+<dialog id="code-examples-dialog" aria-labelledby="code-examples-title">
+  <header class="code-examples-toolbar">
+    <h2 id="code-examples-title">Códigos completos — Aula 06B</h2>
+    <button type="button" data-code-action="expand" aria-pressed="false">Expandir janela</button>
+    <button type="button" data-code-action="smaller" aria-label="Diminuir fonte">A−</button>
+    <button type="button" data-code-action="larger" aria-label="Aumentar fonte">A+</button>
+    <button type="button" data-code-action="close" aria-label="Fechar janela">Fechar</button>
+  </header>
+  <label for="code-examples-select">Exemplo completo</label>
+  <select id="code-examples-select">
+    <option value="codigo-1">Fixture HTML — locators.html completo</option>
+    <option value="codigo-2">Script exploratório — exemplo_locators.py completo</option>
+    <option value="codigo-3">Caso verificável — FormularioContatoTest (unittest)</option>
+    <option value="codigo-4">Dados sintéticos — exemplo_faker.py completo</option>
+  </select>
+  <div id="code-examples-content" tabindex="0" aria-label="Código completo; use a rolagem para ler"></div>
+  <p class="code-examples-hint">Role para ler o código completo. A− e A+ ajustam a fonte. Esc fecha a janela.</p>
+</dialog>
+<template id="codigo-1" data-language="html" data-label="Fixture HTML — locators.html completo"><pre><code><span class="ce-cp">&lt;!doctype html&gt;</span>
+<span class="ce-p">&lt;</span><span class="ce-nt">html</span> <span class="ce-na">lang</span><span class="ce-o">=</span><span class="ce-s">"pt-BR"</span><span class="ce-p">&gt;</span>
+<span class="ce-p">&lt;</span><span class="ce-nt">head</span><span class="ce-p">&gt;</span>
+  <span class="ce-p">&lt;</span><span class="ce-nt">meta</span> <span class="ce-na">charset</span><span class="ce-o">=</span><span class="ce-s">"utf-8"</span><span class="ce-p">&gt;</span>
+  <span class="ce-p">&lt;</span><span class="ce-nt">meta</span> <span class="ce-na">name</span><span class="ce-o">=</span><span class="ce-s">"viewport"</span> <span class="ce-na">content</span><span class="ce-o">=</span><span class="ce-s">"width=device-width, initial-scale=1"</span><span class="ce-p">&gt;</span>
+  <span class="ce-p">&lt;</span><span class="ce-nt">title</span><span class="ce-p">&gt;</span>Prática Selenium: localizadores<span class="ce-p">&lt;/</span><span class="ce-nt">title</span><span class="ce-p">&gt;</span>
+  <span class="ce-p">&lt;</span><span class="ce-nt">style</span><span class="ce-p">&gt;</span>
+<span class="ce-w">    </span><span class="ce-nt">body</span><span class="ce-w"> </span><span class="ce-p">{</span><span class="ce-w"> </span><span class="ce-k">max-width</span><span class="ce-p">:</span><span class="ce-w"> </span><span class="ce-mi">48</span><span class="ce-kt">rem</span><span class="ce-p">;</span><span class="ce-w"> </span><span class="ce-k">margin</span><span class="ce-p">:</span><span class="ce-w"> </span><span class="ce-mi">2</span><span class="ce-kt">rem</span><span class="ce-w"> </span><span class="ce-kc">auto</span><span class="ce-p">;</span><span class="ce-w"> </span><span class="ce-k">padding</span><span class="ce-p">:</span><span class="ce-w"> </span><span class="ce-mi">0</span><span class="ce-w"> </span><span class="ce-mi">1</span><span class="ce-kt">rem</span><span class="ce-p">;</span><span class="ce-w"> </span><span class="ce-k">font</span><span class="ce-p">:</span><span class="ce-w"> </span><span class="ce-mi">1</span><span class="ce-kt">rem</span><span class="ce-o">/</span><span class="ce-mf">1.5</span><span class="ce-w"> </span><span class="ce-n">system-ui</span><span class="ce-p">,</span><span class="ce-w"> </span><span class="ce-kc">sans-serif</span><span class="ce-p">;</span><span class="ce-w"> </span><span class="ce-p">}</span>
+<span class="ce-w">    </span><span class="ce-p">.</span><span class="ce-nc">information</span><span class="ce-w"> </span><span class="ce-p">{</span><span class="ce-w"> </span><span class="ce-k">background</span><span class="ce-p">:</span><span class="ce-w"> </span><span class="ce-mh">#fff</span><span class="ce-p">;</span><span class="ce-w"> </span><span class="ce-k">color</span><span class="ce-p">:</span><span class="ce-w"> </span><span class="ce-mh">#111</span><span class="ce-p">;</span><span class="ce-w"> </span><span class="ce-k">padding</span><span class="ce-p">:</span><span class="ce-w"> </span><span class="ce-mi">10</span><span class="ce-kt">px</span><span class="ce-p">;</span><span class="ce-w"> </span><span class="ce-k">border</span><span class="ce-p">:</span><span class="ce-w"> </span><span class="ce-mi">1</span><span class="ce-kt">px</span><span class="ce-w"> </span><span class="ce-kc">solid</span><span class="ce-w"> </span><span class="ce-mh">#777</span><span class="ce-p">;</span><span class="ce-w"> </span><span class="ce-p">}</span>
+<span class="ce-w">    </span><span class="ce-nt">fieldset</span><span class="ce-w"> </span><span class="ce-p">{</span><span class="ce-w"> </span><span class="ce-k">margin</span><span class="ce-p">:</span><span class="ce-w"> </span><span class="ce-mi">1</span><span class="ce-kt">rem</span><span class="ce-w"> </span><span class="ce-mi">0</span><span class="ce-p">;</span><span class="ce-w"> </span><span class="ce-p">}</span>
+<span class="ce-w">    </span><span class="ce-nt">input</span><span class="ce-o">,</span><span class="ce-w"> </span><span class="ce-nt">button</span><span class="ce-w"> </span><span class="ce-p">{</span><span class="ce-w"> </span><span class="ce-k">margin</span><span class="ce-p">:</span><span class="ce-w"> </span><span class="ce-mf">.25</span><span class="ce-kt">rem</span><span class="ce-p">;</span><span class="ce-w"> </span><span class="ce-p">}</span>
+<span class="ce-w">    </span><span class="ce-p">#</span><span class="ce-nn">resultado</span><span class="ce-w"> </span><span class="ce-p">{</span><span class="ce-w"> </span><span class="ce-k">padding</span><span class="ce-p">:</span><span class="ce-w"> </span><span class="ce-mf">.75</span><span class="ce-kt">rem</span><span class="ce-p">;</span><span class="ce-w"> </span><span class="ce-k">background</span><span class="ce-p">:</span><span class="ce-w"> </span><span class="ce-mh">#eef6ff</span><span class="ce-p">;</span><span class="ce-w"> </span><span class="ce-p">}</span>
+<span class="ce-w">  </span><span class="ce-p">&lt;/</span><span class="ce-nt">style</span><span class="ce-p">&gt;</span>
+<span class="ce-p">&lt;/</span><span class="ce-nt">head</span><span class="ce-p">&gt;</span>
+<span class="ce-p">&lt;</span><span class="ce-nt">body</span><span class="ce-p">&gt;</span>
+  <span class="ce-p">&lt;</span><span class="ce-nt">main</span><span class="ce-p">&gt;</span>
+    <span class="ce-p">&lt;</span><span class="ce-nt">h1</span><span class="ce-p">&gt;</span>Contact Selenium<span class="ce-p">&lt;/</span><span class="ce-nt">h1</span><span class="ce-p">&gt;</span>
+    <span class="ce-p">&lt;</span><span class="ce-nt">form</span> <span class="ce-na">id</span><span class="ce-o">=</span><span class="ce-s">"contact-form"</span> <span class="ce-na">action</span><span class="ce-o">=</span><span class="ce-s">"#resultado"</span> <span class="ce-na">method</span><span class="ce-o">=</span><span class="ce-s">"get"</span><span class="ce-p">&gt;</span>
+      <span class="ce-p">&lt;</span><span class="ce-nt">fieldset</span><span class="ce-p">&gt;</span>
+        <span class="ce-p">&lt;</span><span class="ce-nt">legend</span><span class="ce-p">&gt;</span>Gender<span class="ce-p">&lt;/</span><span class="ce-nt">legend</span><span class="ce-p">&gt;</span>
+        <span class="ce-p">&lt;</span><span class="ce-nt">label</span><span class="ce-p">&gt;&lt;</span><span class="ce-nt">input</span> <span class="ce-na">type</span><span class="ce-o">=</span><span class="ce-s">"radio"</span> <span class="ce-na">name</span><span class="ce-o">=</span><span class="ce-s">"gender"</span> <span class="ce-na">value</span><span class="ce-o">=</span><span class="ce-s">"m"</span><span class="ce-p">&gt;</span> Male<span class="ce-p">&lt;/</span><span class="ce-nt">label</span><span class="ce-p">&gt;</span>
+        <span class="ce-p">&lt;</span><span class="ce-nt">label</span><span class="ce-p">&gt;&lt;</span><span class="ce-nt">input</span> <span class="ce-na">type</span><span class="ce-o">=</span><span class="ce-s">"radio"</span> <span class="ce-na">name</span><span class="ce-o">=</span><span class="ce-s">"gender"</span> <span class="ce-na">value</span><span class="ce-o">=</span><span class="ce-s">"f"</span><span class="ce-p">&gt;</span> Female<span class="ce-p">&lt;/</span><span class="ce-nt">label</span><span class="ce-p">&gt;</span>
+      <span class="ce-p">&lt;/</span><span class="ce-nt">fieldset</span><span class="ce-p">&gt;</span>
+      <span class="ce-p">&lt;</span><span class="ce-nt">label</span> <span class="ce-na">for</span><span class="ce-o">=</span><span class="ce-s">"fname"</span><span class="ce-p">&gt;</span>First name:<span class="ce-p">&lt;/</span><span class="ce-nt">label</span><span class="ce-p">&gt;&lt;</span><span class="ce-nt">br</span><span class="ce-p">&gt;</span>
+      <span class="ce-p">&lt;</span><span class="ce-nt">input</span> <span class="ce-na">class</span><span class="ce-o">=</span><span class="ce-s">"information"</span> <span class="ce-na">type</span><span class="ce-o">=</span><span class="ce-s">"text"</span> <span class="ce-na">id</span><span class="ce-o">=</span><span class="ce-s">"fname"</span> <span class="ce-na">name</span><span class="ce-o">=</span><span class="ce-s">"fname"</span> <span class="ce-na">value</span><span class="ce-o">=</span><span class="ce-s">"Jane"</span><span class="ce-p">&gt;&lt;</span><span class="ce-nt">br</span><span class="ce-p">&gt;</span>
+      <span class="ce-p">&lt;</span><span class="ce-nt">label</span> <span class="ce-na">for</span><span class="ce-o">=</span><span class="ce-s">"lname"</span><span class="ce-p">&gt;</span>Last name:<span class="ce-p">&lt;/</span><span class="ce-nt">label</span><span class="ce-p">&gt;&lt;</span><span class="ce-nt">br</span><span class="ce-p">&gt;</span>
+      <span class="ce-p">&lt;</span><span class="ce-nt">input</span> <span class="ce-na">class</span><span class="ce-o">=</span><span class="ce-s">"information"</span> <span class="ce-na">type</span><span class="ce-o">=</span><span class="ce-s">"text"</span> <span class="ce-na">id</span><span class="ce-o">=</span><span class="ce-s">"lname"</span> <span class="ce-na">name</span><span class="ce-o">=</span><span class="ce-s">"lname"</span> <span class="ce-na">value</span><span class="ce-o">=</span><span class="ce-s">"Doe"</span><span class="ce-p">&gt;&lt;</span><span class="ce-nt">br</span><span class="ce-p">&gt;</span>
+      <span class="ce-p">&lt;</span><span class="ce-nt">label</span> <span class="ce-na">for</span><span class="ce-o">=</span><span class="ce-s">"newsletter"</span><span class="ce-p">&gt;</span>Newsletter:<span class="ce-p">&lt;/</span><span class="ce-nt">label</span><span class="ce-p">&gt;</span>
+      <span class="ce-p">&lt;</span><span class="ce-nt">input</span> <span class="ce-na">type</span><span class="ce-o">=</span><span class="ce-s">"checkbox"</span> <span class="ce-na">id</span><span class="ce-o">=</span><span class="ce-s">"newsletter"</span> <span class="ce-na">name</span><span class="ce-o">=</span><span class="ce-s">"newsletter"</span> <span class="ce-na">value</span><span class="ce-o">=</span><span class="ce-s">"1"</span><span class="ce-p">&gt;&lt;</span><span class="ce-nt">br</span><span class="ce-p">&gt;</span>
+      <span class="ce-p">&lt;</span><span class="ce-nt">button</span> <span class="ce-na">type</span><span class="ce-o">=</span><span class="ce-s">"submit"</span><span class="ce-p">&gt;</span>Submit<span class="ce-p">&lt;/</span><span class="ce-nt">button</span><span class="ce-p">&gt;</span>
+    <span class="ce-p">&lt;/</span><span class="ce-nt">form</span><span class="ce-p">&gt;</span>
+    <span class="ce-p">&lt;</span><span class="ce-nt">p</span><span class="ce-p">&gt;</span>To know more about Selenium, visit the official page<span class="ce-p">&lt;</span><span class="ce-nt">br</span><span class="ce-p">&gt;</span>
+      <span class="ce-p">&lt;</span><span class="ce-nt">a</span> <span class="ce-na">href</span><span class="ce-o">=</span><span class="ce-s">"https://www.selenium.dev/"</span><span class="ce-p">&gt;</span>Selenium Official Page<span class="ce-p">&lt;/</span><span class="ce-nt">a</span><span class="ce-p">&gt;</span>
+    <span class="ce-p">&lt;/</span><span class="ce-nt">p</span><span class="ce-p">&gt;</span>
+    <span class="ce-p">&lt;</span><span class="ce-nt">p</span> <span class="ce-na">id</span><span class="ce-o">=</span><span class="ce-s">"resultado"</span> <span class="ce-na">aria-live</span><span class="ce-o">=</span><span class="ce-s">"polite"</span><span class="ce-p">&gt;</span>Resultado e interações aparecerão aqui.<span class="ce-p">&lt;/</span><span class="ce-nt">p</span><span class="ce-p">&gt;</span>
+  <span class="ce-p">&lt;/</span><span class="ce-nt">main</span><span class="ce-p">&gt;</span>
+  <span class="ce-p">&lt;</span><span class="ce-nt">script</span><span class="ce-p">&gt;</span>
+<span class="ce-w">    </span><span class="ce-nb">document</span><span class="ce-p">.</span><span class="ce-nx">querySelector</span><span class="ce-p">(</span><span class="ce-s2">"#contact-form"</span><span class="ce-p">).</span><span class="ce-nx">addEventListener</span><span class="ce-p">(</span><span class="ce-s2">"submit"</span><span class="ce-p">,</span><span class="ce-w"> </span><span class="ce-p">(</span><span class="ce-nx">event</span><span class="ce-p">)</span><span class="ce-w"> </span><span class="ce-p">=&gt;</span><span class="ce-w"> </span><span class="ce-p">{</span>
+<span class="ce-w">      </span><span class="ce-nx">event</span><span class="ce-p">.</span><span class="ce-nx">preventDefault</span><span class="ce-p">();</span>
+<span class="ce-w">      </span><span class="ce-kd">const</span><span class="ce-w"> </span><span class="ce-nx">data</span><span class="ce-w"> </span><span class="ce-o">=</span><span class="ce-w"> </span><span class="ce-ow">new</span><span class="ce-w"> </span><span class="ce-nx">FormData</span><span class="ce-p">(</span><span class="ce-nx">event</span><span class="ce-p">.</span><span class="ce-nx">currentTarget</span><span class="ce-p">);</span>
+<span class="ce-w">      </span><span class="ce-nb">document</span><span class="ce-p">.</span><span class="ce-nx">querySelector</span><span class="ce-p">(</span><span class="ce-s2">"#resultado"</span><span class="ce-p">).</span><span class="ce-nx">textContent</span><span class="ce-w"> </span><span class="ce-o">=</span>
+<span class="ce-w">        </span><span class="ce-sb">`Enviado: </span><span class="ce-si">${</span><span class="ce-nx">data</span><span class="ce-p">.</span><span class="ce-nx">get</span><span class="ce-p">(</span><span class="ce-s2">"fname"</span><span class="ce-p">)</span><span class="ce-si">}</span><span class="ce-sb"> </span><span class="ce-si">${</span><span class="ce-nx">data</span><span class="ce-p">.</span><span class="ce-nx">get</span><span class="ce-p">(</span><span class="ce-s2">"lname"</span><span class="ce-p">)</span><span class="ce-si">}</span><span class="ce-sb">; gênero: </span><span class="ce-si">${</span><span class="ce-nx">data</span><span class="ce-p">.</span><span class="ce-nx">get</span><span class="ce-p">(</span><span class="ce-s2">"gender"</span><span class="ce-p">)</span><span class="ce-w"> </span><span class="ce-o">||</span><span class="ce-w"> </span><span class="ce-s2">"não selecionado"</span><span class="ce-si">}</span><span class="ce-sb">; newsletter: </span><span class="ce-si">${</span><span class="ce-nx">data</span><span class="ce-p">.</span><span class="ce-nx">has</span><span class="ce-p">(</span><span class="ce-s2">"newsletter"</span><span class="ce-p">)</span><span class="ce-w"> </span><span class="ce-o">?</span><span class="ce-w"> </span><span class="ce-s2">"sim"</span><span class="ce-w"> </span><span class="ce-o">:</span><span class="ce-w"> </span><span class="ce-s2">"não"</span><span class="ce-si">}</span><span class="ce-sb">.`</span><span class="ce-p">;</span>
+<span class="ce-w">    </span><span class="ce-p">});</span>
+<span class="ce-w">  </span><span class="ce-p">&lt;/</span><span class="ce-nt">script</span><span class="ce-p">&gt;</span>
+<span class="ce-p">&lt;/</span><span class="ce-nt">body</span><span class="ce-p">&gt;</span>
+<span class="ce-p">&lt;/</span><span class="ce-nt">html</span><span class="ce-p">&gt;</span></code></pre></template>
+<template id="codigo-2" data-language="python" data-label="Script exploratório — exemplo_locators.py completo"><pre><code><span class="ce-sd">"""Demonstra estratégias de localização de elementos com Selenium WebDriver."""</span>
+
+<span class="ce-c1"># argparse permite receber opções digitadas ao iniciar o programa pelo terminal.</span>
+<span class="ce-kn">import</span><span class="ce-w"> </span><span class="ce-nn">argparse</span>
+
+<span class="ce-c1"># Path ajuda a construir caminhos de arquivos locais de forma independente do sistema.</span>
+<span class="ce-kn">from</span><span class="ce-w"> </span><span class="ce-nn">pathlib</span><span class="ce-w"> </span><span class="ce-kn">import</span> <span class="ce-n">Path</span>
+
+<span class="ce-c1"># webdriver controla o navegador; By reúne os tipos de localizadores disponíveis.</span>
+<span class="ce-kn">from</span><span class="ce-w"> </span><span class="ce-nn">selenium</span><span class="ce-w"> </span><span class="ce-kn">import</span> <span class="ce-n">webdriver</span>
+<span class="ce-kn">from</span><span class="ce-w"> </span><span class="ce-nn">selenium.webdriver.common.by</span><span class="ce-w"> </span><span class="ce-kn">import</span> <span class="ce-n">By</span>
+
+<span class="ce-c1"># WebDriverWait permite esperar por uma condição sem usar pausas fixas (time.sleep).</span>
+<span class="ce-kn">from</span><span class="ce-w"> </span><span class="ce-nn">selenium.webdriver.support.ui</span><span class="ce-w"> </span><span class="ce-kn">import</span> <span class="ce-n">WebDriverWait</span>
+
+<span class="ce-c1"># Encontra locators.html na mesma pasta deste script e converte o caminho em absoluto.</span>
+<span class="ce-n">HTML</span> <span class="ce-o">=</span> <span class="ce-n">Path</span><span class="ce-p">(</span><span class="ce-vm">__file__</span><span class="ce-p">)</span><span class="ce-o">.</span><span class="ce-n">with_name</span><span class="ce-p">(</span><span class="ce-s2">"locators.html"</span><span class="ce-p">)</span><span class="ce-o">.</span><span class="ce-n">resolve</span><span class="ce-p">()</span>
+
+
+<span class="ce-k">def</span><span class="ce-w"> </span><span class="ce-nf">main</span><span class="ce-p">():</span>
+<span class="ce-w">    </span><span class="ce-sd">"""Abre a página de exemplo, localiza elementos e interage com o formulário."""</span>
+
+    <span class="ce-c1"># Define a interface de linha de comando e documenta a opção --headless.</span>
+    <span class="ce-n">parser</span> <span class="ce-o">=</span> <span class="ce-n">argparse</span><span class="ce-o">.</span><span class="ce-n">ArgumentParser</span><span class="ce-p">(</span><span class="ce-n">description</span><span class="ce-o">=</span><span class="ce-s2">"Demonstra localizadores do Selenium"</span><span class="ce-p">)</span>
+
+    <span class="ce-c1"># store_true faz args.headless ser True se a opção for informada; caso contrário, False.</span>
+    <span class="ce-n">parser</span><span class="ce-o">.</span><span class="ce-n">add_argument</span><span class="ce-p">(</span>
+        <span class="ce-s2">"--headless"</span><span class="ce-p">,</span> <span class="ce-n">action</span><span class="ce-o">=</span><span class="ce-s2">"store_true"</span><span class="ce-p">,</span> <span class="ce-n">help</span><span class="ce-o">=</span><span class="ce-s2">"executa sem abrir janela"</span>
+    <span class="ce-p">)</span>
+
+    <span class="ce-c1"># Lê as opções enviadas pelo usuário, por exemplo: --headless.</span>
+    <span class="ce-n">args</span> <span class="ce-o">=</span> <span class="ce-n">parser</span><span class="ce-o">.</span><span class="ce-n">parse_args</span><span class="ce-p">()</span>
+
+    <span class="ce-c1"># ChromeOptions reúne configurações que serão passadas ao navegador Chrome.</span>
+    <span class="ce-n">options</span> <span class="ce-o">=</span> <span class="ce-n">webdriver</span><span class="ce-o">.</span><span class="ce-n">ChromeOptions</span><span class="ce-p">()</span>
+
+    <span class="ce-c1"># No modo headless o navegador funciona sem exibir uma janela gráfica.</span>
+    <span class="ce-k">if</span> <span class="ce-n">args</span><span class="ce-o">.</span><span class="ce-n">headless</span><span class="ce-p">:</span>
+        <span class="ce-n">options</span><span class="ce-o">.</span><span class="ce-n">add_argument</span><span class="ce-p">(</span><span class="ce-s2">"--headless=new"</span><span class="ce-p">)</span>
+
+    <span class="ce-c1"># Inicia uma sessão WebDriver; Selenium Manager ajuda a obter o driver compatível.</span>
+    <span class="ce-c1"># --&gt;&gt; Aqui começa o mais importante</span>
+    <span class="ce-n">driver</span> <span class="ce-o">=</span> <span class="ce-n">webdriver</span><span class="ce-o">.</span><span class="ce-n">Chrome</span><span class="ce-p">(</span><span class="ce-n">options</span><span class="ce-o">=</span><span class="ce-n">options</span><span class="ce-p">)</span>
+
+    <span class="ce-k">try</span><span class="ce-p">:</span>
+        <span class="ce-c1"># Abre o arquivo HTML local no navegador usando seu endereço file://.</span>
+        <span class="ce-c1"># Aqui estou abrindo um arquivo local, mas em muitos casos você usará</span>
+        <span class="ce-c1"># `http://localhost:porta` ou `https://endereço-da-web-aqui`</span>
+        <span class="ce-n">driver</span><span class="ce-o">.</span><span class="ce-n">get</span><span class="ce-p">(</span><span class="ce-n">HTML</span><span class="ce-o">.</span><span class="ce-n">as_uri</span><span class="ce-p">())</span>
+
+        <span class="ce-c1"># Cria espera explícita de até 5 segundos para condições que ainda não ocorreram.</span>
+        <span class="ce-n">wait</span> <span class="ce-o">=</span> <span class="ce-n">WebDriverWait</span><span class="ce-p">(</span><span class="ce-n">driver</span><span class="ce-p">,</span> <span class="ce-mi">5</span><span class="ce-p">)</span>
+
+        <span class="ce-c1"># By.ID localiza o elemento cujo atributo id é exatamente "fname".</span>
+        <span class="ce-n">first_name</span> <span class="ce-o">=</span> <span class="ce-n">driver</span><span class="ce-o">.</span><span class="ce-n">find_element</span><span class="ce-p">(</span><span class="ce-n">By</span><span class="ce-o">.</span><span class="ce-n">ID</span><span class="ce-p">,</span> <span class="ce-s2">"fname"</span><span class="ce-p">)</span>
+
+        <span class="ce-c1"># Limpa o valor inicial que já está preenchido no campo.</span>
+        <span class="ce-n">first_name</span><span class="ce-o">.</span><span class="ce-n">clear</span><span class="ce-p">()</span>
+
+        <span class="ce-c1"># Digita um novo nome no campo localizado.</span>
+        <span class="ce-n">first_name</span><span class="ce-o">.</span><span class="ce-n">send_keys</span><span class="ce-p">(</span><span class="ce-s2">"Ada"</span><span class="ce-p">)</span>
+
+        <span class="ce-c1"># By.NAME localiza um elemento pelo atributo name; aqui limpamos o sobrenome.</span>
+        <span class="ce-n">driver</span><span class="ce-o">.</span><span class="ce-n">find_element</span><span class="ce-p">(</span><span class="ce-n">By</span><span class="ce-o">.</span><span class="ce-n">NAME</span><span class="ce-p">,</span> <span class="ce-s2">"lname"</span><span class="ce-p">)</span><span class="ce-o">.</span><span class="ce-n">clear</span><span class="ce-p">()</span>
+
+        <span class="ce-c1"># Digita o sobrenome no campo identificado por name="lname".</span>
+        <span class="ce-n">driver</span><span class="ce-o">.</span><span class="ce-n">find_element</span><span class="ce-p">(</span><span class="ce-n">By</span><span class="ce-o">.</span><span class="ce-n">NAME</span><span class="ce-p">,</span> <span class="ce-s2">"lname"</span><span class="ce-p">)</span><span class="ce-o">.</span><span class="ce-n">send_keys</span><span class="ce-p">(</span><span class="ce-s2">"Lovelace"</span><span class="ce-p">)</span>
+
+        <span class="ce-c1"># By.CSS_SELECTOR aceita a mesma sintaxe de seletores CSS usada em páginas web.</span>
+        <span class="ce-c1"># Este seletor busca o radio input com name="gender" e value="f"; click o marca.</span>
+
+        <span class="ce-c1"># CSS não é só para procurar ou aplicar estilos. A sigla significa Cascading Style Sheets — folhas de estilo em cascata —, mas os seletores CSS também formam uma linguagem para identificar elementos de uma página pelo tipo, classe, ID e atributos.</span>
+
+        <span class="ce-c1"># O Selenium aproveita essa linguagem para localizar elementos no HTML. Por exemplo:</span>
+
+        <span class="ce-c1"># input[name='gender'][value='f']</span>
+
+        <span class="ce-c1"># Esse seletor identifica um &lt;input&gt; com name="gender" e value="f". Ele não altera nenhum estilo; apenas encontra o elemento correspondente.</span>
+
+        <span class="ce-n">driver</span><span class="ce-o">.</span><span class="ce-n">find_element</span><span class="ce-p">(</span><span class="ce-n">By</span><span class="ce-o">.</span><span class="ce-n">CSS_SELECTOR</span><span class="ce-p">,</span> <span class="ce-s2">"input[name='gender'][value='f']"</span><span class="ce-p">)</span><span class="ce-o">.</span><span class="ce-n">click</span><span class="ce-p">()</span>
+
+        <span class="ce-c1"># By.XPATH permite navegar na estrutura HTML; normalize-space ignora espaços extras.</span>
+        <span class="ce-c1"># O XPath parte do label com o texto indicado e segue ao input irmão seguinte.</span>
+
+        <span class="ce-c1"># Esse XPath procura o campo &lt;input&gt; que aparece logo depois do rótulo “Newsletter:”.</span>
+
+        <span class="ce-c1"># xpath</span>
+        <span class="ce-c1"># //label[normalize-space()='Newsletter:']/following-sibling::input</span>
+
+        <span class="ce-c1"># - // — procura em qualquer ponto da página, sem exigir um caminho específico desde a raiz.</span>
+        <span class="ce-c1"># - label — restringe a busca a elementos &lt;label&gt;.</span>
+        <span class="ce-c1"># - [ ... ] — aplica uma condição ao elemento.</span>
+        <span class="ce-c1"># - normalize-space() — remove espaços no início e no fim do texto e reduz sequências de espaços internos.</span>
+        <span class="ce-c1"># - ='Newsletter:' — exige que o texto normalizado do rótulo seja exatamente Newsletter:.</span>
+        <span class="ce-c1"># - / — continua a busca a partir do label encontrado.</span>
+        <span class="ce-c1"># - following-sibling:: — seleciona elementos irmãos que aparecem depois dele no HTML.</span>
+        <span class="ce-c1"># - input — entre esses irmãos seguintes, seleciona os elementos &lt;input&gt;.</span>
+
+        <span class="ce-c1"># No HTML do exercício, o &lt;input type="checkbox"&gt; é irmão do &lt;label&gt; e vem logo depois dele. Portanto, o XPath seleciona a caixa de seleção da newsletter.</span>
+
+        <span class="ce-n">driver</span><span class="ce-o">.</span><span class="ce-n">find_element</span><span class="ce-p">(</span>
+            <span class="ce-n">By</span><span class="ce-o">.</span><span class="ce-n">XPATH</span><span class="ce-p">,</span>
+            <span class="ce-s2">"//label[normalize-space()='Newsletter:']/following-sibling::input"</span><span class="ce-p">,</span>
+        <span class="ce-p">)</span><span class="ce-o">.</span><span class="ce-n">click</span><span class="ce-p">()</span>
+
+        <span class="ce-c1"># By.CLASS_NAME busca pela classe; find_elements retorna todos os resultados numa lista.</span>
+        <span class="ce-n">information_fields</span> <span class="ce-o">=</span> <span class="ce-n">driver</span><span class="ce-o">.</span><span class="ce-n">find_elements</span><span class="ce-p">(</span><span class="ce-n">By</span><span class="ce-o">.</span><span class="ce-n">CLASS_NAME</span><span class="ce-p">,</span> <span class="ce-s2">"information"</span><span class="ce-p">)</span>
+
+        <span class="ce-c1"># len informa quantos campos com essa classe existem na página.</span>
+        <span class="ce-nb">print</span><span class="ce-p">(</span><span class="ce-sa">f</span><span class="ce-s2">"Campos com classe 'information': </span><span class="ce-si">{</span><span class="ce-nb">len</span><span class="ce-p">(</span><span class="ce-n">information_fields</span><span class="ce-p">)</span><span class="ce-si">}</span><span class="ce-s2">"</span><span class="ce-p">)</span>
+
+        <span class="ce-c1"># By.TAG_NAME busca elementos pela tag HTML; aqui encontra todos os links &lt;a&gt;.</span>
+
+        <span class="ce-c1"># Veja como o `find_elements` é bem sutil, pois tem um `s` no final, se comparado ao `find_element`</span>
+        <span class="ce-n">links</span> <span class="ce-o">=</span> <span class="ce-n">driver</span><span class="ce-o">.</span><span class="ce-n">find_elements</span><span class="ce-p">(</span><span class="ce-n">By</span><span class="ce-o">.</span><span class="ce-n">TAG_NAME</span><span class="ce-p">,</span> <span class="ce-s2">"a"</span><span class="ce-p">)</span>
+
+        <span class="ce-c1"># Imprime o texto visível de cada link encontrado.</span>
+        <span class="ce-nb">print</span><span class="ce-p">(</span><span class="ce-s2">"Links encontrados:"</span><span class="ce-p">,</span> <span class="ce-p">[</span><span class="ce-n">link</span><span class="ce-o">.</span><span class="ce-n">text</span> <span class="ce-k">for</span> <span class="ce-n">link</span> <span class="ce-ow">in</span> <span class="ce-n">links</span><span class="ce-p">])</span>
+
+        <span class="ce-c1"># By.LINK_TEXT procura um link pelo texto visível completo e exato.</span>
+        <span class="ce-n">selenium_link</span> <span class="ce-o">=</span> <span class="ce-n">driver</span><span class="ce-o">.</span><span class="ce-n">find_element</span><span class="ce-p">(</span><span class="ce-n">By</span><span class="ce-o">.</span><span class="ce-n">LINK_TEXT</span><span class="ce-p">,</span> <span class="ce-s2">"Selenium Official Page"</span><span class="ce-p">)</span>
+
+        <span class="ce-c1"># get_attribute lê o atributo href, sem clicar nem sair da página de demonstração.</span>
+        <span class="ce-nb">print</span><span class="ce-p">(</span><span class="ce-s2">"URL do link:"</span><span class="ce-p">,</span> <span class="ce-n">selenium_link</span><span class="ce-o">.</span><span class="ce-n">get_attribute</span><span class="ce-p">(</span><span class="ce-s2">"href"</span><span class="ce-p">))</span>
+
+        <span class="ce-c1"># By.PARTIAL_LINK_TEXT procura pelo trecho informado do texto visível do link.</span>
+        <span class="ce-n">partial_link</span> <span class="ce-o">=</span> <span class="ce-n">driver</span><span class="ce-o">.</span><span class="ce-n">find_element</span><span class="ce-p">(</span><span class="ce-n">By</span><span class="ce-o">.</span><span class="ce-n">PARTIAL_LINK_TEXT</span><span class="ce-p">,</span> <span class="ce-s2">"Official"</span><span class="ce-p">)</span>
+
+        <span class="ce-c1"># Mostra o texto completo do link encontrado pela busca parcial.</span>
+        <span class="ce-nb">print</span><span class="ce-p">(</span><span class="ce-s2">"Texto via busca parcial:"</span><span class="ce-p">,</span> <span class="ce-n">partial_link</span><span class="ce-o">.</span><span class="ce-n">text</span><span class="ce-p">)</span>
+
+        <span class="ce-c1"># Localiza o botão Submit por CSS e clica para executar o comportamento local do HTML.</span>
+        <span class="ce-n">driver</span><span class="ce-o">.</span><span class="ce-n">find_element</span><span class="ce-p">(</span><span class="ce-n">By</span><span class="ce-o">.</span><span class="ce-n">CSS_SELECTOR</span><span class="ce-p">,</span> <span class="ce-s2">"button[type='submit']"</span><span class="ce-p">)</span><span class="ce-o">.</span><span class="ce-n">click</span><span class="ce-p">()</span>
+
+        <span class="ce-c1"># Espera até que o parágrafo de resultado mostre o texto atualizado após o envio.</span>
+        <span class="ce-n">result</span> <span class="ce-o">=</span> <span class="ce-n">wait</span><span class="ce-o">.</span><span class="ce-n">until</span><span class="ce-p">(</span>
+            <span class="ce-k">lambda</span> <span class="ce-n">d</span><span class="ce-p">:</span> <span class="ce-p">(</span>
+                <span class="ce-n">d</span><span class="ce-o">.</span><span class="ce-n">find_element</span><span class="ce-p">(</span><span class="ce-n">By</span><span class="ce-o">.</span><span class="ce-n">ID</span><span class="ce-p">,</span> <span class="ce-s2">"resultado"</span><span class="ce-p">)</span><span class="ce-o">.</span><span class="ce-n">text</span>
+                <span class="ce-k">if</span> <span class="ce-n">d</span><span class="ce-o">.</span><span class="ce-n">find_element</span><span class="ce-p">(</span><span class="ce-n">By</span><span class="ce-o">.</span><span class="ce-n">ID</span><span class="ce-p">,</span> <span class="ce-s2">"resultado"</span><span class="ce-p">)</span><span class="ce-o">.</span><span class="ce-n">text</span><span class="ce-o">.</span><span class="ce-n">startswith</span><span class="ce-p">(</span><span class="ce-s2">"Enviado:"</span><span class="ce-p">)</span>
+                <span class="ce-k">else</span> <span class="ce-kc">False</span>
+            <span class="ce-p">)</span>
+        <span class="ce-p">)</span>
+
+        <span class="ce-c1"># Exibe o resultado para que a turma observe os valores preenchidos e selecionados.</span>
+        <span class="ce-nb">print</span><span class="ce-p">(</span><span class="ce-s2">"Resultado do formulário:"</span><span class="ce-p">,</span> <span class="ce-n">result</span><span class="ce-p">)</span>
+
+        <span class="ce-c1"># Mantém a janela visível até Enter; headless não precisa dessa pausa interativa.</span>
+        <span class="ce-k">if</span> <span class="ce-ow">not</span> <span class="ce-n">args</span><span class="ce-o">.</span><span class="ce-n">headless</span><span class="ce-p">:</span>
+            <span class="ce-nb">input</span><span class="ce-p">(</span><span class="ce-s2">"Pressione Enter para encerrar o navegador..."</span><span class="ce-p">)</span>
+    <span class="ce-k">finally</span><span class="ce-p">:</span>
+        <span class="ce-c1"># Garante o encerramento do navegador mesmo se uma busca ou interação falhar.</span>
+        <span class="ce-n">driver</span><span class="ce-o">.</span><span class="ce-n">quit</span><span class="ce-p">()</span>
+
+
+<span class="ce-c1"># Este teste é verdadeiro ao executar este arquivo diretamente, não ao importá-lo.</span>
+<span class="ce-k">if</span> <span class="ce-vm">__name__</span> <span class="ce-o">==</span> <span class="ce-s2">"__main__"</span><span class="ce-p">:</span>
+    <span class="ce-c1"># Inicia o fluxo principal do exemplo.</span>
+    <span class="ce-n">main</span><span class="ce-p">()</span></code></pre></template>
+<template id="codigo-3" data-language="python" data-label="Caso verificável — FormularioContatoTest (unittest)"><pre><code><span class="ce-kn">import</span><span class="ce-w"> </span><span class="ce-nn">unittest</span>
+<span class="ce-kn">from</span><span class="ce-w"> </span><span class="ce-nn">pathlib</span><span class="ce-w"> </span><span class="ce-kn">import</span> <span class="ce-n">Path</span>
+<span class="ce-kn">from</span><span class="ce-w"> </span><span class="ce-nn">selenium</span><span class="ce-w"> </span><span class="ce-kn">import</span> <span class="ce-n">webdriver</span>
+<span class="ce-kn">from</span><span class="ce-w"> </span><span class="ce-nn">selenium.webdriver.common.by</span><span class="ce-w"> </span><span class="ce-kn">import</span> <span class="ce-n">By</span>
+<span class="ce-kn">from</span><span class="ce-w"> </span><span class="ce-nn">selenium.webdriver.support.ui</span><span class="ce-w"> </span><span class="ce-kn">import</span> <span class="ce-n">WebDriverWait</span>
+
+<span class="ce-n">HTML</span> <span class="ce-o">=</span> <span class="ce-n">Path</span><span class="ce-p">(</span><span class="ce-vm">__file__</span><span class="ce-p">)</span><span class="ce-o">.</span><span class="ce-n">with_name</span><span class="ce-p">(</span><span class="ce-s2">"locators.html"</span><span class="ce-p">)</span><span class="ce-o">.</span><span class="ce-n">resolve</span><span class="ce-p">()</span>
+
+
+<span class="ce-k">class</span><span class="ce-w"> </span><span class="ce-nc">FormularioContatoTest</span><span class="ce-p">(</span><span class="ce-n">unittest</span><span class="ce-o">.</span><span class="ce-n">TestCase</span><span class="ce-p">):</span>
+    <span class="ce-k">def</span><span class="ce-w"> </span><span class="ce-nf">setUp</span><span class="ce-p">(</span><span class="ce-bp">self</span><span class="ce-p">):</span>
+        <span class="ce-n">options</span> <span class="ce-o">=</span> <span class="ce-n">webdriver</span><span class="ce-o">.</span><span class="ce-n">ChromeOptions</span><span class="ce-p">()</span>
+        <span class="ce-n">options</span><span class="ce-o">.</span><span class="ce-n">add_argument</span><span class="ce-p">(</span><span class="ce-s2">"--headless=new"</span><span class="ce-p">)</span>
+        <span class="ce-bp">self</span><span class="ce-o">.</span><span class="ce-n">driver</span> <span class="ce-o">=</span> <span class="ce-n">webdriver</span><span class="ce-o">.</span><span class="ce-n">Chrome</span><span class="ce-p">(</span><span class="ce-n">options</span><span class="ce-o">=</span><span class="ce-n">options</span><span class="ce-p">)</span>
+        <span class="ce-bp">self</span><span class="ce-o">.</span><span class="ce-n">addCleanup</span><span class="ce-p">(</span><span class="ce-bp">self</span><span class="ce-o">.</span><span class="ce-n">driver</span><span class="ce-o">.</span><span class="ce-n">quit</span><span class="ce-p">)</span>
+
+    <span class="ce-k">def</span><span class="ce-w"> </span><span class="ce-nf">test_submissao_preenchida_exibe_dados_no_resultado</span><span class="ce-p">(</span><span class="ce-bp">self</span><span class="ce-p">):</span>
+        <span class="ce-bp">self</span><span class="ce-o">.</span><span class="ce-n">driver</span><span class="ce-o">.</span><span class="ce-n">get</span><span class="ce-p">(</span><span class="ce-n">HTML</span><span class="ce-o">.</span><span class="ce-n">as_uri</span><span class="ce-p">())</span>
+
+        <span class="ce-n">fname</span> <span class="ce-o">=</span> <span class="ce-bp">self</span><span class="ce-o">.</span><span class="ce-n">driver</span><span class="ce-o">.</span><span class="ce-n">find_element</span><span class="ce-p">(</span><span class="ce-n">By</span><span class="ce-o">.</span><span class="ce-n">ID</span><span class="ce-p">,</span> <span class="ce-s2">"fname"</span><span class="ce-p">)</span>
+        <span class="ce-n">fname</span><span class="ce-o">.</span><span class="ce-n">clear</span><span class="ce-p">()</span>
+        <span class="ce-n">fname</span><span class="ce-o">.</span><span class="ce-n">send_keys</span><span class="ce-p">(</span><span class="ce-s2">"Ada"</span><span class="ce-p">)</span>
+
+        <span class="ce-n">lname</span> <span class="ce-o">=</span> <span class="ce-bp">self</span><span class="ce-o">.</span><span class="ce-n">driver</span><span class="ce-o">.</span><span class="ce-n">find_element</span><span class="ce-p">(</span><span class="ce-n">By</span><span class="ce-o">.</span><span class="ce-n">NAME</span><span class="ce-p">,</span> <span class="ce-s2">"lname"</span><span class="ce-p">)</span>
+        <span class="ce-n">lname</span><span class="ce-o">.</span><span class="ce-n">clear</span><span class="ce-p">()</span>
+        <span class="ce-n">lname</span><span class="ce-o">.</span><span class="ce-n">send_keys</span><span class="ce-p">(</span><span class="ce-s2">"Lovelace"</span><span class="ce-p">)</span>
+
+        <span class="ce-bp">self</span><span class="ce-o">.</span><span class="ce-n">driver</span><span class="ce-o">.</span><span class="ce-n">find_element</span><span class="ce-p">(</span><span class="ce-n">By</span><span class="ce-o">.</span><span class="ce-n">CSS_SELECTOR</span><span class="ce-p">,</span> <span class="ce-s2">"input[name='gender'][value='f']"</span><span class="ce-p">)</span><span class="ce-o">.</span><span class="ce-n">click</span><span class="ce-p">()</span>
+        <span class="ce-bp">self</span><span class="ce-o">.</span><span class="ce-n">driver</span><span class="ce-o">.</span><span class="ce-n">find_element</span><span class="ce-p">(</span>
+            <span class="ce-n">By</span><span class="ce-o">.</span><span class="ce-n">XPATH</span><span class="ce-p">,</span>
+            <span class="ce-s2">"//label[normalize-space()='Newsletter:']/following-sibling::input"</span><span class="ce-p">,</span>
+        <span class="ce-p">)</span><span class="ce-o">.</span><span class="ce-n">click</span><span class="ce-p">()</span>
+        <span class="ce-bp">self</span><span class="ce-o">.</span><span class="ce-n">driver</span><span class="ce-o">.</span><span class="ce-n">find_element</span><span class="ce-p">(</span><span class="ce-n">By</span><span class="ce-o">.</span><span class="ce-n">CSS_SELECTOR</span><span class="ce-p">,</span> <span class="ce-s2">"button[type='submit']"</span><span class="ce-p">)</span><span class="ce-o">.</span><span class="ce-n">click</span><span class="ce-p">()</span>
+
+        <span class="ce-n">texto_resultado</span> <span class="ce-o">=</span> <span class="ce-n">WebDriverWait</span><span class="ce-p">(</span><span class="ce-bp">self</span><span class="ce-o">.</span><span class="ce-n">driver</span><span class="ce-p">,</span> <span class="ce-mi">5</span><span class="ce-p">)</span><span class="ce-o">.</span><span class="ce-n">until</span><span class="ce-p">(</span>
+            <span class="ce-k">lambda</span> <span class="ce-n">d</span><span class="ce-p">:</span> <span class="ce-p">(</span>
+                <span class="ce-n">d</span><span class="ce-o">.</span><span class="ce-n">find_element</span><span class="ce-p">(</span><span class="ce-n">By</span><span class="ce-o">.</span><span class="ce-n">ID</span><span class="ce-p">,</span> <span class="ce-s2">"resultado"</span><span class="ce-p">)</span><span class="ce-o">.</span><span class="ce-n">text</span>
+                <span class="ce-k">if</span> <span class="ce-n">d</span><span class="ce-o">.</span><span class="ce-n">find_element</span><span class="ce-p">(</span><span class="ce-n">By</span><span class="ce-o">.</span><span class="ce-n">ID</span><span class="ce-p">,</span> <span class="ce-s2">"resultado"</span><span class="ce-p">)</span><span class="ce-o">.</span><span class="ce-n">text</span><span class="ce-o">.</span><span class="ce-n">startswith</span><span class="ce-p">(</span><span class="ce-s2">"Enviado:"</span><span class="ce-p">)</span>
+                <span class="ce-k">else</span> <span class="ce-kc">False</span>
+            <span class="ce-p">)</span>
+        <span class="ce-p">)</span>
+        <span class="ce-bp">self</span><span class="ce-o">.</span><span class="ce-n">assertEqual</span><span class="ce-p">(</span>
+            <span class="ce-n">texto_resultado</span><span class="ce-p">,</span>
+            <span class="ce-s2">"Enviado: Ada Lovelace; gênero: f; newsletter: sim."</span><span class="ce-p">,</span>
+        <span class="ce-p">)</span>
+
+
+<span class="ce-k">if</span> <span class="ce-vm">__name__</span> <span class="ce-o">==</span> <span class="ce-s2">"__main__"</span><span class="ce-p">:</span>
+    <span class="ce-n">unittest</span><span class="ce-o">.</span><span class="ce-n">main</span><span class="ce-p">()</span></code></pre></template>
+<template id="codigo-4" data-language="python" data-label="Dados sintéticos — exemplo_faker.py completo"><pre><code><span class="ce-sd">"""Demonstra preenchimento de formulários com Selenium, Faker (pt_BR) e unittest."""</span>
+
+<span class="ce-kn">import</span><span class="ce-w"> </span><span class="ce-nn">argparse</span>
+<span class="ce-kn">import</span><span class="ce-w"> </span><span class="ce-nn">sys</span>
+<span class="ce-kn">import</span><span class="ce-w"> </span><span class="ce-nn">unittest</span>
+<span class="ce-kn">from</span><span class="ce-w"> </span><span class="ce-nn">pathlib</span><span class="ce-w"> </span><span class="ce-kn">import</span> <span class="ce-n">Path</span>
+
+<span class="ce-kn">from</span><span class="ce-w"> </span><span class="ce-nn">faker</span><span class="ce-w"> </span><span class="ce-kn">import</span> <span class="ce-n">Faker</span>
+<span class="ce-kn">from</span><span class="ce-w"> </span><span class="ce-nn">selenium</span><span class="ce-w"> </span><span class="ce-kn">import</span> <span class="ce-n">webdriver</span>
+<span class="ce-kn">from</span><span class="ce-w"> </span><span class="ce-nn">selenium.webdriver.common.by</span><span class="ce-w"> </span><span class="ce-kn">import</span> <span class="ce-n">By</span>
+<span class="ce-kn">from</span><span class="ce-w"> </span><span class="ce-nn">selenium.webdriver.support.ui</span><span class="ce-w"> </span><span class="ce-kn">import</span> <span class="ce-n">WebDriverWait</span>
+
+<span class="ce-n">HTML</span> <span class="ce-o">=</span> <span class="ce-n">Path</span><span class="ce-p">(</span><span class="ce-vm">__file__</span><span class="ce-p">)</span><span class="ce-o">.</span><span class="ce-n">with_name</span><span class="ce-p">(</span><span class="ce-s2">"locators.html"</span><span class="ce-p">)</span><span class="ce-o">.</span><span class="ce-n">resolve</span><span class="ce-p">()</span>
+
+
+<span class="ce-k">class</span><span class="ce-w"> </span><span class="ce-nc">FormularioComFakerTest</span><span class="ce-p">(</span><span class="ce-n">unittest</span><span class="ce-o">.</span><span class="ce-n">TestCase</span><span class="ce-p">):</span>
+<span class="ce-w">    </span><span class="ce-sd">"""Submete perfis sintéticos reproduzíveis e verifica o resultado na interface."""</span>
+
+    <span class="ce-n">headless</span> <span class="ce-o">=</span> <span class="ce-kc">False</span>
+    <span class="ce-n">seed</span> <span class="ce-o">=</span> <span class="ce-mi">2026</span>
+
+    <span class="ce-k">def</span><span class="ce-w"> </span><span class="ce-nf">setUp</span><span class="ce-p">(</span><span class="ce-bp">self</span><span class="ce-p">):</span>
+        <span class="ce-n">options</span> <span class="ce-o">=</span> <span class="ce-n">webdriver</span><span class="ce-o">.</span><span class="ce-n">ChromeOptions</span><span class="ce-p">()</span>
+        <span class="ce-k">if</span> <span class="ce-bp">self</span><span class="ce-o">.</span><span class="ce-n">headless</span><span class="ce-p">:</span>
+            <span class="ce-n">options</span><span class="ce-o">.</span><span class="ce-n">add_argument</span><span class="ce-p">(</span><span class="ce-s2">"--headless=new"</span><span class="ce-p">)</span>
+        <span class="ce-bp">self</span><span class="ce-o">.</span><span class="ce-n">driver</span> <span class="ce-o">=</span> <span class="ce-n">webdriver</span><span class="ce-o">.</span><span class="ce-n">Chrome</span><span class="ce-p">(</span><span class="ce-n">options</span><span class="ce-o">=</span><span class="ce-n">options</span><span class="ce-p">)</span>
+        <span class="ce-bp">self</span><span class="ce-o">.</span><span class="ce-n">addCleanup</span><span class="ce-p">(</span><span class="ce-bp">self</span><span class="ce-o">.</span><span class="ce-n">driver</span><span class="ce-o">.</span><span class="ce-n">quit</span><span class="ce-p">)</span>
+
+    <span class="ce-k">def</span><span class="ce-w"> </span><span class="ce-nf">test_submissoes_com_dados_sinteticos</span><span class="ce-p">(</span><span class="ce-bp">self</span><span class="ce-p">):</span>
+        <span class="ce-c1"># seed_instance isola a semente nesta instância, mantendo o teste determinístico.</span>
+        <span class="ce-n">fake</span> <span class="ce-o">=</span> <span class="ce-n">Faker</span><span class="ce-p">(</span><span class="ce-s2">"pt_BR"</span><span class="ce-p">)</span>
+        <span class="ce-n">fake</span><span class="ce-o">.</span><span class="ce-n">seed_instance</span><span class="ce-p">(</span><span class="ce-bp">self</span><span class="ce-o">.</span><span class="ce-n">seed</span><span class="ce-p">)</span>
+
+        <span class="ce-n">cenarios</span> <span class="ce-o">=</span> <span class="ce-p">[</span>
+            <span class="ce-p">(</span><span class="ce-s2">"f"</span><span class="ce-p">,</span> <span class="ce-kc">True</span><span class="ce-p">),</span>
+            <span class="ce-p">(</span><span class="ce-s2">"m"</span><span class="ce-p">,</span> <span class="ce-kc">False</span><span class="ce-p">),</span>
+            <span class="ce-p">(</span><span class="ce-s2">"f"</span><span class="ce-p">,</span> <span class="ce-kc">True</span><span class="ce-p">),</span>
+        <span class="ce-p">]</span>
+
+        <span class="ce-k">for</span> <span class="ce-n">indice</span><span class="ce-p">,</span> <span class="ce-p">(</span><span class="ce-n">genero</span><span class="ce-p">,</span> <span class="ce-n">assinar_newsletter</span><span class="ce-p">)</span> <span class="ce-ow">in</span> <span class="ce-nb">enumerate</span><span class="ce-p">(</span><span class="ce-n">cenarios</span><span class="ce-p">,</span> <span class="ce-n">start</span><span class="ce-o">=</span><span class="ce-mi">1</span><span class="ce-p">):</span>
+            <span class="ce-n">nome</span> <span class="ce-o">=</span> <span class="ce-n">fake</span><span class="ce-o">.</span><span class="ce-n">first_name</span><span class="ce-p">()</span>
+            <span class="ce-n">sobrenome</span> <span class="ce-o">=</span> <span class="ce-n">fake</span><span class="ce-o">.</span><span class="ce-n">last_name</span><span class="ce-p">()</span>
+
+            <span class="ce-k">with</span> <span class="ce-bp">self</span><span class="ce-o">.</span><span class="ce-n">subTest</span><span class="ce-p">(</span><span class="ce-n">caso</span><span class="ce-o">=</span><span class="ce-n">indice</span><span class="ce-p">,</span> <span class="ce-n">nome</span><span class="ce-o">=</span><span class="ce-n">nome</span><span class="ce-p">,</span> <span class="ce-n">sobrenome</span><span class="ce-o">=</span><span class="ce-n">sobrenome</span><span class="ce-p">,</span> <span class="ce-n">genero</span><span class="ce-o">=</span><span class="ce-n">genero</span><span class="ce-p">):</span>
+                <span class="ce-bp">self</span><span class="ce-o">.</span><span class="ce-n">driver</span><span class="ce-o">.</span><span class="ce-n">get</span><span class="ce-p">(</span><span class="ce-n">HTML</span><span class="ce-o">.</span><span class="ce-n">as_uri</span><span class="ce-p">())</span>
+
+                <span class="ce-n">campo_nome</span> <span class="ce-o">=</span> <span class="ce-bp">self</span><span class="ce-o">.</span><span class="ce-n">driver</span><span class="ce-o">.</span><span class="ce-n">find_element</span><span class="ce-p">(</span><span class="ce-n">By</span><span class="ce-o">.</span><span class="ce-n">ID</span><span class="ce-p">,</span> <span class="ce-s2">"fname"</span><span class="ce-p">)</span>
+                <span class="ce-n">campo_nome</span><span class="ce-o">.</span><span class="ce-n">clear</span><span class="ce-p">()</span>
+                <span class="ce-n">campo_nome</span><span class="ce-o">.</span><span class="ce-n">send_keys</span><span class="ce-p">(</span><span class="ce-n">nome</span><span class="ce-p">)</span>
+
+                <span class="ce-n">campo_sobrenome</span> <span class="ce-o">=</span> <span class="ce-bp">self</span><span class="ce-o">.</span><span class="ce-n">driver</span><span class="ce-o">.</span><span class="ce-n">find_element</span><span class="ce-p">(</span><span class="ce-n">By</span><span class="ce-o">.</span><span class="ce-n">NAME</span><span class="ce-p">,</span> <span class="ce-s2">"lname"</span><span class="ce-p">)</span>
+                <span class="ce-n">campo_sobrenome</span><span class="ce-o">.</span><span class="ce-n">clear</span><span class="ce-p">()</span>
+                <span class="ce-n">campo_sobrenome</span><span class="ce-o">.</span><span class="ce-n">send_keys</span><span class="ce-p">(</span><span class="ce-n">sobrenome</span><span class="ce-p">)</span>
+
+                <span class="ce-bp">self</span><span class="ce-o">.</span><span class="ce-n">driver</span><span class="ce-o">.</span><span class="ce-n">find_element</span><span class="ce-p">(</span>
+                    <span class="ce-n">By</span><span class="ce-o">.</span><span class="ce-n">CSS_SELECTOR</span><span class="ce-p">,</span>
+                    <span class="ce-sa">f</span><span class="ce-s2">"input[name='gender'][value='</span><span class="ce-si">{</span><span class="ce-n">genero</span><span class="ce-si">}</span><span class="ce-s2">']"</span><span class="ce-p">,</span>
+                <span class="ce-p">)</span><span class="ce-o">.</span><span class="ce-n">click</span><span class="ce-p">()</span>
+
+                <span class="ce-k">if</span> <span class="ce-n">assinar_newsletter</span><span class="ce-p">:</span>
+                    <span class="ce-bp">self</span><span class="ce-o">.</span><span class="ce-n">driver</span><span class="ce-o">.</span><span class="ce-n">find_element</span><span class="ce-p">(</span>
+                        <span class="ce-n">By</span><span class="ce-o">.</span><span class="ce-n">XPATH</span><span class="ce-p">,</span>
+                        <span class="ce-s2">"//label[normalize-space()='Newsletter:']/following-sibling::input"</span><span class="ce-p">,</span>
+                    <span class="ce-p">)</span><span class="ce-o">.</span><span class="ce-n">click</span><span class="ce-p">()</span>
+
+                <span class="ce-bp">self</span><span class="ce-o">.</span><span class="ce-n">driver</span><span class="ce-o">.</span><span class="ce-n">find_element</span><span class="ce-p">(</span><span class="ce-n">By</span><span class="ce-o">.</span><span class="ce-n">CSS_SELECTOR</span><span class="ce-p">,</span> <span class="ce-s2">"button[type='submit']"</span><span class="ce-p">)</span><span class="ce-o">.</span><span class="ce-n">click</span><span class="ce-p">()</span>
+
+                <span class="ce-n">resultado</span> <span class="ce-o">=</span> <span class="ce-n">WebDriverWait</span><span class="ce-p">(</span><span class="ce-bp">self</span><span class="ce-o">.</span><span class="ce-n">driver</span><span class="ce-p">,</span> <span class="ce-mi">5</span><span class="ce-p">)</span><span class="ce-o">.</span><span class="ce-n">until</span><span class="ce-p">(</span>
+                    <span class="ce-k">lambda</span> <span class="ce-n">d</span><span class="ce-p">:</span> <span class="ce-p">(</span>
+                        <span class="ce-n">d</span><span class="ce-o">.</span><span class="ce-n">find_element</span><span class="ce-p">(</span><span class="ce-n">By</span><span class="ce-o">.</span><span class="ce-n">ID</span><span class="ce-p">,</span> <span class="ce-s2">"resultado"</span><span class="ce-p">)</span><span class="ce-o">.</span><span class="ce-n">text</span>
+                        <span class="ce-k">if</span> <span class="ce-n">d</span><span class="ce-o">.</span><span class="ce-n">find_element</span><span class="ce-p">(</span><span class="ce-n">By</span><span class="ce-o">.</span><span class="ce-n">ID</span><span class="ce-p">,</span> <span class="ce-s2">"resultado"</span><span class="ce-p">)</span><span class="ce-o">.</span><span class="ce-n">text</span><span class="ce-o">.</span><span class="ce-n">startswith</span><span class="ce-p">(</span><span class="ce-s2">"Enviado:"</span><span class="ce-p">)</span>
+                        <span class="ce-k">else</span> <span class="ce-kc">False</span>
+                    <span class="ce-p">)</span>
+                <span class="ce-p">)</span>
+                <span class="ce-n">esperado</span> <span class="ce-o">=</span> <span class="ce-p">(</span>
+                    <span class="ce-sa">f</span><span class="ce-s2">"Enviado: </span><span class="ce-si">{</span><span class="ce-n">nome</span><span class="ce-si">}</span><span class="ce-s2"> </span><span class="ce-si">{</span><span class="ce-n">sobrenome</span><span class="ce-si">}</span><span class="ce-s2">; "</span>
+                    <span class="ce-sa">f</span><span class="ce-s2">"gênero: </span><span class="ce-si">{</span><span class="ce-n">genero</span><span class="ce-si">}</span><span class="ce-s2">; "</span>
+                    <span class="ce-sa">f</span><span class="ce-s2">"newsletter: </span><span class="ce-si">{</span><span class="ce-s1">'sim'</span><span class="ce-w"> </span><span class="ce-k">if</span><span class="ce-w"> </span><span class="ce-n">assinar_newsletter</span><span class="ce-w"> </span><span class="ce-k">else</span><span class="ce-w"> </span><span class="ce-s1">'não'</span><span class="ce-si">}</span><span class="ce-s2">."</span>
+                <span class="ce-p">)</span>
+                <span class="ce-nb">print</span><span class="ce-p">(</span><span class="ce-sa">f</span><span class="ce-s2">"[Caso </span><span class="ce-si">{</span><span class="ce-n">indice</span><span class="ce-si">}</span><span class="ce-s2"> | seed=</span><span class="ce-si">{</span><span class="ce-bp">self</span><span class="ce-o">.</span><span class="ce-n">seed</span><span class="ce-si">}</span><span class="ce-s2">] </span><span class="ce-si">{</span><span class="ce-n">resultado</span><span class="ce-si">}</span><span class="ce-s2">"</span><span class="ce-p">)</span>
+                <span class="ce-bp">self</span><span class="ce-o">.</span><span class="ce-n">assertEqual</span><span class="ce-p">(</span><span class="ce-n">resultado</span><span class="ce-p">,</span> <span class="ce-n">esperado</span><span class="ce-p">)</span>
+
+        <span class="ce-k">if</span> <span class="ce-ow">not</span> <span class="ce-bp">self</span><span class="ce-o">.</span><span class="ce-n">headless</span><span class="ce-p">:</span>
+            <span class="ce-nb">input</span><span class="ce-p">(</span><span class="ce-s2">"Pressione Enter para encerrar o navegador..."</span><span class="ce-p">)</span>
+
+
+<span class="ce-k">def</span><span class="ce-w"> </span><span class="ce-nf">main</span><span class="ce-p">():</span>
+    <span class="ce-n">parser</span> <span class="ce-o">=</span> <span class="ce-n">argparse</span><span class="ce-o">.</span><span class="ce-n">ArgumentParser</span><span class="ce-p">(</span>
+        <span class="ce-n">description</span><span class="ce-o">=</span><span class="ce-s2">"Executa testes funcionais em locators.html com dados sintéticos do Faker"</span>
+    <span class="ce-p">)</span>
+    <span class="ce-n">parser</span><span class="ce-o">.</span><span class="ce-n">add_argument</span><span class="ce-p">(</span>
+        <span class="ce-s2">"--headless"</span><span class="ce-p">,</span> <span class="ce-n">action</span><span class="ce-o">=</span><span class="ce-s2">"store_true"</span><span class="ce-p">,</span> <span class="ce-n">help</span><span class="ce-o">=</span><span class="ce-s2">"executa sem abrir janela gráfica"</span>
+    <span class="ce-p">)</span>
+    <span class="ce-n">parser</span><span class="ce-o">.</span><span class="ce-n">add_argument</span><span class="ce-p">(</span>
+        <span class="ce-s2">"--seed"</span><span class="ce-p">,</span> <span class="ce-nb">type</span><span class="ce-o">=</span><span class="ce-nb">int</span><span class="ce-p">,</span> <span class="ce-n">default</span><span class="ce-o">=</span><span class="ce-mi">2026</span><span class="ce-p">,</span> <span class="ce-n">help</span><span class="ce-o">=</span><span class="ce-s2">"semente inicial do gerador Faker"</span>
+    <span class="ce-p">)</span>
+    <span class="ce-n">args</span> <span class="ce-o">=</span> <span class="ce-n">parser</span><span class="ce-o">.</span><span class="ce-n">parse_args</span><span class="ce-p">()</span>
+
+    <span class="ce-n">FormularioComFakerTest</span><span class="ce-o">.</span><span class="ce-n">headless</span> <span class="ce-o">=</span> <span class="ce-n">args</span><span class="ce-o">.</span><span class="ce-n">headless</span>
+    <span class="ce-n">FormularioComFakerTest</span><span class="ce-o">.</span><span class="ce-n">seed</span> <span class="ce-o">=</span> <span class="ce-n">args</span><span class="ce-o">.</span><span class="ce-n">seed</span>
+
+    <span class="ce-n">suite</span> <span class="ce-o">=</span> <span class="ce-n">unittest</span><span class="ce-o">.</span><span class="ce-n">defaultTestLoader</span><span class="ce-o">.</span><span class="ce-n">loadTestsFromTestCase</span><span class="ce-p">(</span><span class="ce-n">FormularioComFakerTest</span><span class="ce-p">)</span>
+    <span class="ce-n">resultado</span> <span class="ce-o">=</span> <span class="ce-n">unittest</span><span class="ce-o">.</span><span class="ce-n">TextTestRunner</span><span class="ce-p">(</span><span class="ce-n">verbosity</span><span class="ce-o">=</span><span class="ce-mi">2</span><span class="ce-p">)</span><span class="ce-o">.</span><span class="ce-n">run</span><span class="ce-p">(</span><span class="ce-n">suite</span><span class="ce-p">)</span>
+    <span class="ce-n">sys</span><span class="ce-o">.</span><span class="ce-n">exit</span><span class="ce-p">(</span><span class="ce-mi">0</span> <span class="ce-k">if</span> <span class="ce-n">resultado</span><span class="ce-o">.</span><span class="ce-n">wasSuccessful</span><span class="ce-p">()</span> <span class="ce-k">else</span> <span class="ce-mi">1</span><span class="ce-p">)</span>
+
+
+<span class="ce-k">if</span> <span class="ce-vm">__name__</span> <span class="ce-o">==</span> <span class="ce-s2">"__main__"</span><span class="ce-p">:</span>
+    <span class="ce-n">main</span><span class="ce-p">()</span></code></pre></template>

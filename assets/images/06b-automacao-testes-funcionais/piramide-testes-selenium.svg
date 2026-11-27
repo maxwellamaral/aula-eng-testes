@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 640" width="1120" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">Pirâmide de Testes Automatizados e atuação do Selenium WebDriver</title>
+  <desc id="desc">Pirâmide em três níveis: unidade na base (70%), integração no meio (20%) e sistema/UI/E2E no topo (10%), destacando o papel do Selenium WebDriver no topo.</desc>
+  <defs>
+    <marker id="arrow-up" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1,1 L9,5 L1,9 Z" fill="#b91c1c"/>
+    </marker>
+    <marker id="arrow-down" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1,1 L9,5 L1,9 Z" fill="#15803d"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1,1 L9,5 L1,9 Z" fill="#0369a1"/>
+    </marker>
+    <style>
+      .bg { fill: #ffffff; }
+      .frame { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 2; }
+      .title { font: 700 24px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 14.5px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #475569; }
+      .layer-title { font: 700 17px system-ui, -apple-system, 'Segoe UI', sans-serif; text-anchor: middle; }
+      .layer-sub { font: 400 13px system-ui, -apple-system, 'Segoe UI', sans-serif; text-anchor: middle; }
+      .card-title { font: 700 15.5px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #0f172a; }
+      .card-text { font: 400 13px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #334155; }
+      .axis-title { font: 700 13px system-ui, -apple-system, 'Segoe UI', sans-serif; }
+      .axis-text { font: 400 12px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #334155; }
+      .badge { font: 700 12px system-ui, -apple-system, 'Segoe UI', sans-serif; }
+      .footer { font: 400 12px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #64748b; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="1120" height="640"/>
+  <rect class="frame" x="14" y="14" width="1092" height="612" rx="16"/>
+
+  <!-- Cabeçalho -->
+  <text class="title" x="40" y="54">Pirâmide de Testes Automatizados</text>
+  <text class="subtitle" x="40" y="78">Distribuição por granularidade, frequência e custo (proposta de Mike Cohn apresentada por Marco Túlio Valente)</text>
+
+  <!-- Eixos laterais esquerdos -->
+  <g transform="translate(32, 118)">
+    <rect x="0" y="0" width="194" height="172" rx="10" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
+    <line x1="20" y1="152" x2="20" y2="24" stroke="#b91c1c" stroke-width="3" marker-end="url(#arrow-up)"/>
+    <text class="axis-title" x="36" y="30" fill="#991b1b">Subindo na pirâmide</text>
+    <text class="axis-text" x="36" y="54">• Maior alcance (E2E)</text>
+    <text class="axis-text" x="36" y="76">• Execução mais lenta</text>
+    <text class="axis-text" x="36" y="98">• Maior custo de escrita</text>
+    <text class="axis-text" x="36" y="120">• Menor quantidade</text>
+    <text class="axis-text" x="36" y="142">• Maior fragilidade na UI</text>
+
+    <rect x="0" y="256" width="194" height="172" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+    <line x1="20" y1="274" x2="20" y2="404" stroke="#15803d" stroke-width="3" marker-end="url(#arrow-down)"/>
+    <text class="axis-title" x="36" y="286" fill="#166534">Descendo na pirâmide</text>
+    <text class="axis-text" x="36" y="310">• Maior isolamento</text>
+    <text class="axis-text" x="36" y="332">• Execução muito rápida</text>
+    <text class="axis-text" x="36" y="354">• Menor custo de escrita</text>
+    <text class="axis-text" x="36" y="376">• Maior volume de casos</text>
+    <text class="axis-text" x="36" y="398">• Diagnóstico mais preciso</text>
+  </g>
+
+  <!-- Pirâmide (3 camadas com centro em x = 468) -->
+  <!-- Topo: Sistema / UI / E2E -->
+  <polygon points="414,118 522,118 574,246 362,246" fill="#fee2e2" stroke="#dc2626" stroke-width="2.2"/>
+  <text class="badge" x="468" y="170" text-anchor="middle" fill="#991b1b">TOPO (~10%)</text>
+  <text class="layer-title" x="468" y="198" fill="#7f1d1d">Sistema / UI</text>
+  <text class="layer-sub" x="468" y="220" fill="#991b1b">Ponta a ponta (E2E)</text>
+
+  <!-- Meio: Integração / Serviços -->
+  <polygon points="356,258 580,258 636,398 300,398" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/>
+  <text class="badge" x="468" y="292" text-anchor="middle" fill="#92400e">FAIXA INTERMEDIÁRIA (~20%)</text>
+  <text class="layer-title" x="468" y="321" fill="#78350f">Testes de Integração</text>
+  <text class="layer-title" x="468" y="341" fill="#78350f">ou Serviços</text>
+  <text class="layer-sub" x="468" y="365" fill="#92400e">Múltiplas classes, rotas, views</text>
+  <text class="layer-sub" x="468" y="383" fill="#92400e">e banco de dados real</text>
+
+  <!-- Base: Unidade -->
+  <polygon points="294,410 642,410 698,554 238,554" fill="#dcfce7" stroke="#16a34a" stroke-width="2.2"/>
+  <text class="badge" x="468" y="446" text-anchor="middle" fill="#166534">BASE DA PIRÂMIDE (~70%)</text>
+  <text class="layer-title" x="468" y="478" fill="#14532d">Testes de Unidade</text>
+  <text class="layer-sub" x="468" y="506" fill="#166534">Pequenas unidades isoladas (funções, métodos e classes)</text>
+  <text class="layer-sub" x="468" y="528" fill="#166534">Frequentes, rápidos, estáveis e em maior quantidade</text>
+
+  <!-- Seta conectando o topo ao card do Selenium -->
+  <path d="M554,182 L646,182" fill="none" stroke="#0369a1" stroke-width="2.6" marker-end="url(#arrow-blue)"/>
+
+  <!-- Cartões explicativos à direita -->
+  <g transform="translate(656, 114)">
+    <rect x="0" y="0" width="430" height="148" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+    <text class="card-title" x="18" y="28" fill="#0c4a6e">Onde entra o Selenium WebDriver</text>
+    <text class="card-text" x="18" y="54">• Automatiza testes de sistema / interface web (UI / E2E)</text>
+    <text class="card-text" x="18" y="76">• Simula a pessoa usuária no navegador real (abrir URL,</text>
+    <text class="card-text" x="28" y="95">localizar elementos, preencher, clicar e ler respostas)</text>
+    <text class="card-text" x="18" y="118">• Não substitui pytest/unittest nem a base da pirâmide:</text>
+    <text class="card-text" x="28" y="136">combina-se a eles para asserções e ciclo de execução</text>
+  </g>
+
+  <g transform="translate(656, 282)">
+    <rect x="0" y="0" width="430" height="114" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+    <text class="card-title" x="18" y="28" fill="#78350f">Camada intermediária (ciclo interno ampliado)</text>
+    <text class="card-text" x="18" y="54">• Verifica funcionalidades integradas sem depender do</text>
+    <text class="card-text" x="28" y="73">navegador completo (ex.: views, templates e banco no Django)</text>
+    <text class="card-text" x="18" y="96">• Mais rápida que UI/E2E, porém mais lenta que unidade</text>
+  </g>
+
+  <g transform="translate(706, 414)">
+    <rect x="0" y="0" width="380" height="138" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.6"/>
+    <text class="card-title" x="18" y="28" fill="#14532d">Por que manter a base larga?</text>
+    <text class="card-text" x="18" y="54">• Regras de negócio e casos de borda são</text>
+    <text class="card-text" x="28" y="73">verificados rapidamente em unidade</text>
+    <text class="card-text" x="18" y="96">• Evita sobrecarregar testes de interface com</text>
+    <text class="card-text" x="28" y="115">combinações exaustivas lentas e frágeis</text>
+  </g>
+
+  <!-- Rodapé -->
+  <text class="footer" x="40" y="608">Síntese didática baseada em Mike Cohn e Marco Túlio Valente (cap. 8, introdução e seção 8.9). Proporções 70/20/10 são referência ilustrativa. · Aula 06B — VVTS</text>
+</svg>

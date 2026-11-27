@@ -70,8 +70,8 @@
 
 /* Tables */
 .reveal table {
-  font-size: 0.85em;
-  margin: 1em auto;
+  font-size: 0.8em;
+  margin: 0.7em auto;
   border-collapse: collapse;
   width: 100%;
 }
@@ -80,13 +80,38 @@
   background-color: #0f1d36;
   color: var(--slide-accent);
   border-bottom: 2px solid var(--slide-border);
-  padding: 0.5em 0.8em;
+  padding: 0.45em 0.75em;
   font-weight: 600;
+  text-align: left;
 }
 
 .reveal table td {
   border-bottom: 1px solid var(--slide-border);
-  padding: 0.5em 0.8em;
+  padding: 0.42em 0.75em;
+  vertical-align: top;
+}
+
+.reveal .slides section.question table th,
+.reveal .slides section.concept table th,
+.reveal .slides section.example table th,
+.reveal .slides section.activity table th {
+  background-color: #1e293b;
+  color: #f8fafc;
+  border-bottom-color: #0f172a;
+}
+
+.reveal .slides section.question table td,
+.reveal .slides section.concept table td,
+.reveal .slides section.example table td,
+.reveal .slides section.activity table td {
+  border-bottom-color: rgba(15, 23, 42, 0.16);
+}
+
+.reveal .slides section.question table tbody tr:nth-child(even),
+.reveal .slides section.concept table tbody tr:nth-child(even),
+.reveal .slides section.example table tbody tr:nth-child(even),
+.reveal .slides section.activity table tbody tr:nth-child(even) {
+  background-color: rgba(15, 23, 42, 0.04);
 }
 
 /* Callouts in RevealJS */
@@ -283,6 +308,24 @@
 .reveal .slides section.takeaway a.slide-link:hover {
   background: rgba(255, 255, 255, 0.3);
   border-color: #ffffff;
+}
+
+.reveal .slides section.question a.slide-link,
+.reveal .slides section.concept a.slide-link,
+.reveal .slides section.example a.slide-link,
+.reveal .slides section.activity a.slide-link {
+  background: #0f172a;
+  color: #38bdf8 !important;
+  border-color: #0284c7;
+}
+
+.reveal .slides section.question a.slide-link:hover,
+.reveal .slides section.concept a.slide-link:hover,
+.reveal .slides section.example a.slide-link:hover,
+.reveal .slides section.activity a.slide-link:hover {
+  background: #0369a1;
+  color: #ffffff !important;
+  border-color: #38bdf8;
 }
 
 /* ==========================================================================
